@@ -219,6 +219,8 @@ def test_cli_log_slip_writes_and_exits_zero(
             str(tmp_path / "out"),
             "--sync-dirs",
             str(tmp_path / "parlays-slate"),
+            "--archive-dir",
+            str(tmp_path / "archive"),
         ]
     )
     assert code == 0

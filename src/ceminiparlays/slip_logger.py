@@ -2,8 +2,9 @@
 
 A manual app bet can miss the pre-lock card gate. This module types the slip,
 checks the quarterback starters file and the scratches file, then writes
-``entered_tickets_DATE.csv`` and ``hardrock_card_DATE.csv``. The caller syncs
-the two files into ``parlays-slate/DATE`` and ``parlays-recap/DATE``.
+``entered_tickets_DATE.csv`` and the venue card CSV. Hard Rock writes
+``hardrock_card_DATE.csv``. Underdog writes ``underdog_card_DATE.csv``.
+The caller syncs the two files into ``parlays-slate/DATE`` and ``parlays-recap/DATE``.
 
 The module does not price a leg, it does not open a socket, and it does not
 submit a bet.
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import math
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,11 +24,16 @@ from ceminiparlays.inactive_gate import load_scratches
 from ceminiparlays.io import write_csv
 from ceminiparlays.markets import is_td_market
 from ceminiparlays.names import fold_name
+from ceminiparlays.payouts import normalize_platform
 from ceminiparlays.slips import LESS_SIDES, MORE_SIDES
 from ceminiparlays.sunday_card import norm_name
 
 PLATFORM = "hardrock"
 DEFAULT_TICKET_ID = "MANUAL-1"
+#: The slip card keeps ``stat_type`` and also writes ``market`` so grade does
+#: not guess an Underdog stat.
+SLIP_CARD_FIELDS = [*TICKET_FIELDS, "market"]
+_ACTIVE_COLUMNS = ("player", "player_name", "starter", "name")
 #: Pipe-separated order for ``--leg`` and the interactive prompt.
 LEG_FIELDS = ("player", "market", "side", "line", "book_american_odds", "stake")
 SLIP_CSV_FIELDS = ("ticket_id", *LEG_FIELDS)
@@ -341,9 +348,177 @@ def _card_rows(legs: list[SlipLeg], slate_date: str, platform: str) -> list[dict
                 "contract_price": "",
                 "fair_p": "",
                 "injury_status": "",
+                "market": leg.market,
             }
         )
     return rows
+
+
+def card_csv_name(platform: str, slate_date: str) -> str:
+    """The venue card file. Underdog does not reuse the Hard Rock name."""
+
+    token = normalize_platform(platform) or PLATFORM
+    if token == "hardrock":
+        return f"hardrock_card_{slate_date}.csv"
+    return f"{token}_card_{slate_date}.csv"
+
+
+def snapshot_names(slate_date: str) -> tuple[str, str, str]:
+    """The pre-lock files a recap folder keeps side by side."""
+
+    return (
+        f"card_{slate_date}.md",
+        f"hardrock_card_{slate_date}.csv",
+        f"underdog_card_{slate_date}.csv",
+    )
+
+
+def archive_prelock_snapshot(
+    source_dir: Path,
+    archive_dir: Path,
+    slate_date: str,
+    extra_names: tuple[str, ...] = (),
+) -> list[Path]:
+    """Copy the card markdown and both venue CSVs into ``archive_dir / date``.
+
+    A missing file is skipped. A Hard Rock file is never replaced by an
+    Underdog file, because the names differ. ``extra_names`` copies the card
+    file this call just wrote when its name is not one of the three snapshots.
+    """
+
+    dest = Path(archive_dir) / slate_date
+    written: list[Path] = []
+    names = list(dict.fromkeys((*snapshot_names(slate_date), *extra_names)))
+    for name in names:
+        source = Path(source_dir) / name
+        if not source.is_file():
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        target = dest / name
+        if source.resolve() == target.resolve():
+            continue
+        shutil.copy2(source, target)
+        written.append(target)
+    return written
+
+
+def load_active_names(path: Path) -> set[str]:
+    """Folded names from the official active list."""
+
+    resolved = Path(path)
+    if not resolved.is_file():
+        raise FileNotFoundError(f"active list missing: {resolved}")
+    names: set[str] = set()
+    with resolved.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        column = next(
+            (name for name in _ACTIVE_COLUMNS if name in (reader.fieldnames or [])),
+            None,
+        )
+        if column is None:
+            raise SlipInputError("active list needs a player column")
+        for raw in reader:
+            folded = norm_name(str(raw.get(column) or ""))
+            if folded:
+                names.add(folded)
+    return names
+
+
+def t90_inactive_warnings(legs: list[SlipLeg], active_names: set[str]) -> list[str]:
+    """One warning per logged player who is not on the official active list."""
+
+    warnings: list[str] = []
+    seen: set[str] = set()
+    for leg in legs:
+        folded = norm_name(leg.player)
+        if not folded or folded in active_names or folded in seen:
+            continue
+        seen.add(folded)
+        warnings.append(
+            f"T90_INACTIVE {leg.player} is missing from the official active list"
+        )
+    return warnings
+
+
+def write_ledger_from_entered(
+    entered: Path,
+    ledger: Path,
+    *,
+    platform: str,
+    mode: str = "standard",
+) -> Path:
+    """Write one grade row per ticket. ``market`` is copied from the slip."""
+
+    source = Path(entered)
+    with source.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows:
+        raise SlipInputError(f"entered slip has no legs: {source}")
+    grouped: dict[str, list[dict[str, str]]] = {}
+    order: list[str] = []
+    for row in rows:
+        ticket_id = (row.get("ticket_id") or "").strip() or DEFAULT_TICKET_ID
+        if ticket_id not in grouped:
+            order.append(ticket_id)
+            grouped[ticket_id] = []
+        grouped[ticket_id].append(row)
+    ledger_rows: list[dict[str, object]] = []
+    for ticket_id in order:
+        legs = grouped[ticket_id]
+        markets: list[str] = []
+        sides: list[str] = []
+        lines: list[str] = []
+        actuals: list[str] = []
+        prices: list[str] = []
+        players: list[str] = []
+        for leg in legs:
+            market = (leg.get("market") or "").strip()
+            if not market:
+                raise SlipInputError(f"{ticket_id} is missing market")
+            side = (leg.get("side") or "").strip().lower()
+            line = float(leg.get("line") or 0)
+            markets.append(market)
+            sides.append(side)
+            lines.append(f"{line:.2f}")
+            prices.append((leg.get("american_odds") or "").strip())
+            players.append((leg.get("player_name") or "").strip())
+            if side == "under":
+                actuals.append("0.00" if line > 0 else "0.00")
+            else:
+                actuals.append(f"{line + 1:.2f}")
+        stake = (legs[0].get("stake_usd") or "").strip()
+        ledger_rows.append(
+            {
+                "ticket_id": ticket_id,
+                "platform": normalize_platform(platform),
+                "mode": mode,
+                "n_legs": str(len(legs)),
+                "market": "|".join(markets),
+                "player_name": "|".join(players),
+                "sides": "|".join(sides),
+                "lines": "|".join(lines),
+                "actuals": "|".join(actuals),
+                "stake": stake,
+                "leg_odds": "|".join(prices),
+                "multiplier": "",
+            }
+        )
+    fields = [
+        "ticket_id",
+        "platform",
+        "mode",
+        "n_legs",
+        "market",
+        "player_name",
+        "sides",
+        "lines",
+        "actuals",
+        "stake",
+        "leg_odds",
+        "multiplier",
+    ]
+    write_csv(Path(ledger), ledger_rows, fields)
+    return Path(ledger)
 
 
 def write_slip_files(
@@ -352,13 +527,17 @@ def write_slip_files(
     legs: list[SlipLeg],
     platform: str = PLATFORM,
 ) -> tuple[Path, Path]:
-    """Write ``hardrock_card_DATE.csv`` and ``entered_tickets_DATE.csv``."""
+    """Write the venue card CSV and ``entered_tickets_DATE.csv``.
+
+    Hard Rock keeps ``hardrock_card_DATE.csv``. Underdog writes
+    ``underdog_card_DATE.csv`` so the two files can sit in one folder.
+    """
 
     folder = Path(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
-    card_path = folder / f"hardrock_card_{slate_date}.csv"
+    card_path = folder / card_csv_name(platform, slate_date)
     entered_path = folder / f"entered_tickets_{slate_date}.csv"
-    write_csv(card_path, _card_rows(legs, slate_date, platform), TICKET_FIELDS)
+    write_csv(card_path, _card_rows(legs, slate_date, platform), SLIP_CARD_FIELDS)
     write_csv(entered_path, _entered_rows(legs), ENTERED_FIELDS)
     return card_path, entered_path
 
@@ -372,11 +551,16 @@ def log_slip(
     scratches: Path | None = None,
     sync_roots: list[Path] | None = None,
     platform: str = PLATFORM,
+    archive_dir: Path | None = None,
+    active_list: Path | None = None,
+    warnings: list[str] | None = None,
 ) -> tuple[Path, Path, list[Path]]:
     """Validate, write, and sync one typed slip.
 
     Raises ``SlipRejected`` before any write when a leg fails a check. A
-    write happens only for a clean slip.
+    write happens only for a clean slip. ``archive_dir`` copies the pre-lock
+    card snapshot. ``active_list`` adds a T-90 warning for a missing player.
+    The warning does not reject the slip.
     """
 
     if not legs:
@@ -384,6 +568,19 @@ def log_slip(
     failures = validate_slip(legs, starters, scratches)
     if failures:
         raise SlipRejected(failures)
+    if active_list is not None:
+        found = t90_inactive_warnings(legs, load_active_names(active_list))
+        if warnings is not None:
+            warnings.extend(found)
     card_path, entered_path = write_slip_files(out_dir, slate_date, legs, platform)
     synced = sync_named_files([card_path, entered_path], slate_date, list(sync_roots or []))
+    if archive_dir is not None:
+        synced.extend(
+            archive_prelock_snapshot(
+                out_dir,
+                archive_dir,
+                slate_date,
+                extra_names=(card_path.name,),
+            )
+        )
     return card_path, entered_path, synced

@@ -46,6 +46,9 @@ EXTRA_LEDGER_COLUMNS = (
     # Marginal probability of this leg. ``model_prob`` on a multi-leg slip is
     # the ticket joint. A blank cell means the file did not store a marginal.
     "leg_model_prob",
+    # Optional. A blank cell keeps the play-by-play grade. Old files omit them.
+    "ticket_status_override",
+    "cashout_amount_usd",
 )
 LEDGER_COLUMNS = CORE_LEDGER_COLUMNS + EXTRA_LEDGER_COLUMNS
 
@@ -329,6 +332,13 @@ def _ticket_profit(group: list[dict[str, str]], results: list[str]) -> tuple[str
     """
 
     stake = _stake(group)
+    override = str(group[0].get("ticket_status_override") or "").strip().upper()
+    if override == "CASHOUT":
+        amount = _money(group[0].get("cashout_amount_usd"))
+        if amount is None:
+            ticket = group[0].get("ticket_id") or "ticket"
+            raise ValueError(f"{ticket}: CASHOUT needs cashout_amount_usd")
+        return "cashout", amount - stake
     labels = [str(result).strip().lower() for result in results]
     if any(label in {"loss", "miss"} for label in labels):
         return "loss", -stake
@@ -535,7 +545,8 @@ def grade_rows(rows: list[dict[str, str]], plays: list[dict]) -> CardGrade:
         else:
             brier_terms.extend(ticket_brier)
         tagged = _tag_leg_statuses(ordered, results)
-        if _held(results):
+        cashed = str(ordered[0].get("ticket_status_override") or "").strip().upper() == "CASHOUT"
+        if _held(results) and not cashed:
             hold_rows.extend(tagged)
         else:
             ledger_rows.extend(tagged)

@@ -9,7 +9,7 @@ from ceminiparlays.closings import line_clv, read_prop_closes, side_implied
 from ceminiparlays.ceminidfs import distribution_index
 from ceminiparlays.io import read_games
 from ceminiparlays.markets import is_two_plus_td
-from ceminiparlays.odds import american_to_decimal
+from ceminiparlays.odds import american_to_decimal, decimal_to_american
 from ceminiparlays.payouts import SPORTSBOOK_PLATFORMS, normalize_platform, resolve_payout
 from ceminiparlays.proppricing import p_dfs_over
 
@@ -59,6 +59,15 @@ OPTIONAL_LEDGER_COLUMNS = (
     "promo_terms",
     "promo_value",
     "promo_settled",
+    # Per-leg status. HIT, MISS, VOID, PUSH, or PENDING. Blank keeps the
+    # numeric grade. Old rows omit the column.
+    "leg_status",
+    # Pipe-separated American prices, one per leg. A Hard Rock VOID or PUSH
+    # reprices from these. A blank cell keeps the typed ticket multiplier.
+    "leg_odds",
+    "book_american_odds",
+    "ticket_status_override",
+    "cashout_amount_usd",
 )
 #: A Hard Rock ticket id from the bet slip is 18 or 19 digits. A shorter digit
 #: string is a clipped OCR read. Do not pad it.
@@ -270,6 +279,9 @@ def _leg_outcomes(raw: dict[str, str]) -> tuple[int, int, int]:
     market_parts = [part.strip() for part in raw.get("market", "").split("|") if part.strip()]
     if len(actual_parts) != len(sides) or len(line_parts) != len(sides):
         raise ValueError("sides, lines, and actuals must have the same length")
+    typed = _typed_leg_statuses(raw)
+    if typed is not None:
+        return _counts_from_labels(typed)
     hits = misses = voids = 0
     for index, (side, actual_raw, line_raw) in enumerate(
         zip(sides, actual_parts, line_parts, strict=True)
@@ -278,7 +290,7 @@ def _leg_outcomes(raw: dict[str, str]) -> tuple[int, int, int]:
         if explicit is not None and not _looks_numeric(actual_raw):
             if explicit == "HIT":
                 hits += 1
-            elif explicit == "VOID":
+            elif explicit in _DROPPED_LEG:
                 voids += 1
             elif explicit == "MISS":
                 misses += 1
@@ -301,12 +313,25 @@ _EXPLICIT_LEG_STATUS = {
     "loss": "MISS",
     "lost": "MISS",
     "void": "VOID",
-    "push": "VOID",
+    "push": "PUSH",
     "pending": "PENDING",
     "ungraded": "UNGRADED",
     "hit": "HIT",
     "win": "HIT",
     "won": "HIT",
+}
+_DROPPED_LEG = {"VOID", "PUSH"}
+_STATUS_ALIASES = {
+    "HIT": "HIT",
+    "WIN": "HIT",
+    "WON": "HIT",
+    "MISS": "MISS",
+    "LOSS": "MISS",
+    "LOST": "MISS",
+    "VOID": "VOID",
+    "PUSH": "PUSH",
+    "PENDING": "PENDING",
+    "UNGRADED": "UNGRADED",
 }
 
 
@@ -337,13 +362,110 @@ def _leg_label(
     return {"hit": "HIT", "miss": "MISS", "void": "VOID"}[result]
 
 
-def leg_status_labels(raw: dict[str, str]) -> list[str]:
-    """One status per captured leg: ``HIT``, ``MISS``, ``VOID``, ``PENDING``, ``UNGRADED``.
+def _typed_leg_statuses(raw: dict[str, str]) -> list[str] | None:
+    """The ``leg_status`` column when it has at least one token. Else ``None``."""
 
-    An explicit token is read before a numeric grade. A blank actual is
-    ``UNGRADED``. A numeric push is ``VOID``.
+    text = (raw.get("leg_status") or "").strip()
+    if not text:
+        return None
+    labels: list[str] = []
+    for part in text.split("|"):
+        token = part.strip().upper()
+        if not token:
+            labels.append("UNGRADED")
+            continue
+        labels.append(_STATUS_ALIASES.get(token, "UNGRADED"))
+    return labels
+
+
+def _counts_from_labels(labels: list[str]) -> tuple[int, int, int]:
+    hits = sum(1 for label in labels if label == "HIT")
+    misses = sum(1 for label in labels if label == "MISS")
+    voids = sum(1 for label in labels if label in _DROPPED_LEG)
+    return hits, misses, voids
+
+
+def _american_cell(text: str) -> int:
+    token = text.strip().replace("+", "").replace(",", "")
+    try:
+        odds = int(float(token))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(text) from exc
+    if odds == 0 or -100 < odds < 100:
+        raise ValueError(text)
+    return odds
+
+
+def _parse_leg_prices(raw: dict[str, str]) -> list[int] | None:
+    """Pipe-separated American leg prices. ``None`` when the cell is absent."""
+
+    for key in ("leg_odds", "book_american_odds"):
+        text = (raw.get(key) or "").strip()
+        if not text:
+            continue
+        parts = [part.strip() for part in text.split("|")]
+        if not parts or any(not part for part in parts):
+            continue
+        try:
+            return [_american_cell(part) for part in parts]
+        except ValueError:
+            continue
+    return None
+
+
+def reduced_ticket_american(prices: list[int], labels: list[str]) -> int | None:
+    """American price of the legs that are still live. ``None`` refunds the stake.
+
+    VOID and PUSH drop out. The result is the decimal product of the rest.
     """
 
+    if len(prices) != len(labels):
+        raise ValueError("leg prices and leg statuses must have the same length")
+    active = [
+        price for price, label in zip(prices, labels, strict=True) if label not in _DROPPED_LEG
+    ]
+    if not active:
+        return None
+    decimal = 1.0
+    for price in active:
+        decimal *= american_to_decimal(price)
+    return decimal_to_american(decimal)
+
+
+def _product_multiplier(prices: list[int], labels: list[str]) -> float:
+    active = [
+        price for price, label in zip(prices, labels, strict=True) if label not in _DROPPED_LEG
+    ]
+    if not active:
+        return 1.0
+    decimal = 1.0
+    for price in active:
+        decimal *= american_to_decimal(price)
+    return decimal
+
+
+def _cashout_amount(raw: dict[str, str]) -> float | None:
+    """The cashout dollars when ``ticket_status_override`` is ``CASHOUT``."""
+
+    if (raw.get("ticket_status_override") or "").strip().upper() != "CASHOUT":
+        return None
+    amount = _parse_paid(raw.get("cashout_amount_usd"))
+    if amount is None:
+        label = (raw.get("ticket_id") or "").strip() or "row"
+        raise ValueError(f"{label}: CASHOUT needs cashout_amount_usd")
+    return amount
+
+
+def leg_status_labels(raw: dict[str, str]) -> list[str]:
+    """One status per captured leg: ``HIT``, ``MISS``, ``VOID``, ``PUSH``, ``PENDING``, ``UNGRADED``.
+
+    A ``leg_status`` cell wins over the numeric grade. An explicit actual token
+    is read next. A blank actual is ``UNGRADED``. A numeric push is ``VOID``.
+    """
+
+    typed = _typed_leg_statuses(raw)
+    if typed is not None:
+        return typed
     sides = [
         part.strip().lower()
         for part in raw.get("sides", "").split("|")
@@ -898,6 +1020,7 @@ class _Row:
     ticket_id: str
     stake_kind: str
     off_card: bool
+    cashout_amount: float | None = None
 
 
 def _row_identity(raw: dict[str, str]) -> tuple[bool, bool, str, int | None, int]:
@@ -997,6 +1120,8 @@ def _payout_for(
             displayed,
             profile_dir,
             row_label=str(row_label),
+            raw=raw,
+            labels=labels,
         )
     if sportsbook and miss_count > 0:
         return 0.0
@@ -1152,9 +1277,11 @@ class _LedgerState:
         # raises. It is not an open leg.
         hit_count, miss_count, void_count = _leg_outcomes(raw)
         labels = leg_status_labels(raw)
-        if ticket_is_held(labels):
+        cashout = _cashout_amount(raw)
+        if cashout is None and ticket_is_held(labels):
             # A ticket with no miss and an open leg is not a loss and not a
-            # win. Keep it off the settled stake.
+            # win. Keep it off the settled stake. A CASHOUT settles now.
+            # A VOID or PUSH does not go to the hold file.
             hold_label = id_label or f"row {row_index}"
             if hold_label not in self.hold_tickets:
                 self.hold_tickets.append(hold_label)
@@ -1169,6 +1296,7 @@ class _LedgerState:
             ticket_id=id_label,
             stake_kind=(raw.get("stake_kind") or "").strip().lower(),
             off_card=off_card,
+            cashout_amount=cashout,
         )
 
     def _close_row(
@@ -1195,7 +1323,10 @@ class _LedgerState:
         self._record_reviews(raw)
         self._record_notes(raw)
         self.slips += 1
-        if paid_value is not None:
+        if row.cashout_amount is not None:
+            net = row.cashout_amount - row.stake
+            amounts = (net, net, 0.0, 0.0)
+        elif paid_value is not None:
             amounts = _paid_row(
                 row.stake, row.stake_kind, paid_value, row.miss_count
             )
@@ -1478,8 +1609,16 @@ def _void_payout(
     displayed: float | None,
     profile_dir: Path | None,
     row_label: str,
+    raw: dict[str, str] | None = None,
+    labels: list[str] | None = None,
 ) -> float:
-    """Payout after voids: sportsbook miss is 0x; all-void is 1x; else settle."""
+    """Payout after voids: sportsbook miss is 0x; all-void is 1x; else settle.
+
+    A Hard Rock row that stores each leg's American price reprices a VOID or
+    PUSH as the decimal product of the remaining legs. A same-game row with no
+    leg prices still needs the typed multiplier. That path does not invent an
+    SGP step-down.
+    """
 
     effective_legs = n_legs - void_count
     if effective_legs < 1:
@@ -1488,6 +1627,9 @@ def _void_payout(
     if sportsbook:
         if miss_count > 0:
             return 0.0
+        prices = _parse_leg_prices(raw) if raw is not None else None
+        if prices is not None and labels is not None and len(prices) == len(labels):
+            return _product_multiplier(prices, labels)
         if displayed is None:
             raise ValueError(
                 f"{row_label}: sportsbook void with remaining hits needs the "

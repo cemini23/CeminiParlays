@@ -22,7 +22,7 @@ The CLI does not fill or submit slips. The operator types the ticket in the book
 
 ## C5. No invented reduced-SGP table
 
-House-rule step-downs stay out of Python. A sportsbook void with remaining hits needs the settled in-app multiplier. Do not invent a reduced ticket.
+House-rule step-downs stay out of Python. A same-game ticket with no posted leg prices still needs the settled in-app multiplier. A Hard Rock parlay that stores each leg's American price reprices a VOID or PUSH as the decimal product of the remaining legs. All void legs refund the stake.
 
 ## C6. HIT with an empty multiplier fails closed
 

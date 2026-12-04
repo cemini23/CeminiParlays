@@ -109,6 +109,12 @@ from ceminiparlays.slip_logger import (
     parse_leg_text,
     read_interactive_legs,
 )
+from ceminiparlays.venue_cards import (
+    DEFAULT_MIN_LEG_EDGE,
+    DEFAULT_MIN_TICKET_EV,
+    build_dual_card,
+    load_candidate_csv,
+)
 from ceminiparlays.slip_screen import (
     MODEL_ID,
     REQUIRED_N,
@@ -628,10 +634,12 @@ def build_parser() -> argparse.ArgumentParser:
         "log-slip",
         help="Type a manual slip before lock and write the card and entered tickets",
         description=(
-            "Write entered_tickets_DATE.csv and hardrock_card_DATE.csv from a "
-            "typed slip. The command checks the QB starters file and the "
-            "scratches file before it writes. It does not price a leg, and it "
-            "does not submit a bet."
+            "Write entered_tickets_DATE.csv and a venue card CSV from a typed "
+            "slip. Hard Rock writes hardrock_card_DATE.csv. Underdog writes "
+            "underdog_card_DATE.csv. The command checks the QB starters file "
+            "and the scratches file before it writes. It copies the pre-lock "
+            "card into --archive-dir. It does not price a leg, and it does "
+            "not submit a bet."
         ),
     )
     log_slip_parser.add_argument(
@@ -694,6 +702,21 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     log_slip_parser.add_argument("--platform", default="hardrock")
+    log_slip_parser.add_argument(
+        "--archive-dir",
+        type=Path,
+        default=REPO_ROOT / "parlays-recap",
+        help=(
+            "Copy card_DATE.md, hardrock_card_DATE.csv, and "
+            "underdog_card_DATE.csv into this folder's DATE directory."
+        ),
+    )
+    log_slip_parser.add_argument(
+        "--active-list",
+        type=Path,
+        default=None,
+        help="Official active-player CSV. A missing name prints T90_INACTIVE.",
+    )
 
     discover = sub.add_parser(
         "discover-markets",
@@ -760,6 +783,41 @@ def build_parser() -> argparse.ArgumentParser:
     )
     venue_mix.add_argument("--out", type=Path, default=None, help="Write the mix CSV here.")
     venue_mix.add_argument("--json", action="store_true", help="Print a JSON summary.")
+
+    venue_card = sub.add_parser(
+        "venue-card",
+        help="Build a Hard Rock and Underdog card and leave a -EV budget unspent",
+        description=(
+            "Reject a ticket at or under --min-ticket-ev and a leg under "
+            "--min-leg-edge. A short card leaves the rest of the budget unspent. "
+            "A player on both venues with opposite sides of one stat family "
+            "prints CROSS_VENUE_CONFLICT. The command does not submit a bet."
+        ),
+    )
+    venue_card.add_argument("--candidates", type=Path, required=True)
+    venue_card.add_argument("--hardrock-budget", type=float, required=True)
+    venue_card.add_argument("--underdog-budget", type=float, required=True)
+    venue_card.add_argument(
+        "--min-ticket-ev",
+        type=float,
+        default=DEFAULT_MIN_TICKET_EV,
+    )
+    venue_card.add_argument(
+        "--min-leg-edge",
+        type=float,
+        default=DEFAULT_MIN_LEG_EDGE,
+    )
+    venue_card.add_argument(
+        "--block-cross-venue-conflicts",
+        action="store_true",
+        help="Drop the conflicting leg on the lower-EV ticket.",
+    )
+    venue_card.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Write the card markdown here.",
+    )
 
     compose_flags = argparse.ArgumentParser(add_help=False)
     compose = compose_flags
@@ -3168,6 +3226,7 @@ def _cmd_log_slip(args: argparse.Namespace) -> int:
     slate_date = resolve_slate_date(args.date, args.slip_csv)
     out_dir = args.out_dir or (REPO_ROOT / "data" / "bets")
     sync_roots = args.sync_dirs if args.sync_dirs is not None else default_sync_roots()
+    warnings: list[str] = []
     try:
         card, entered, synced = log_slip(
             legs,
@@ -3177,11 +3236,16 @@ def _cmd_log_slip(args: argparse.Namespace) -> int:
             scratches=args.scratches,
             sync_roots=sync_roots,
             platform=args.platform,
+            archive_dir=args.archive_dir,
+            active_list=args.active_list,
+            warnings=warnings,
         )
     except SlipRejected as exc:
         for failure in exc.failures:
             print(f"SLIP_REJECT {failure}")
         return 2
+    for warning in warnings:
+        print(warning)
     print(f"SLIP_OK legs={len(legs)} date={slate_date}")
     print(f"wrote {card}")
     print(f"wrote {entered}")
@@ -3262,6 +3326,29 @@ def _cmd_venue_mix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_venue_card(args: argparse.Namespace) -> int:
+    """Build both venue cards. Print conflicts and the unspent budget."""
+
+    tickets = load_candidate_csv(args.candidates)
+    card = build_dual_card(
+        tickets,
+        hardrock_budget=args.hardrock_budget,
+        underdog_budget=args.underdog_budget,
+        min_ticket_ev=args.min_ticket_ev,
+        min_leg_edge=args.min_leg_edge,
+        block_conflicts=args.block_cross_venue_conflicts,
+    )
+    for conflict in card.conflicts:
+        print(conflict.line())
+    print(card.unused_line)
+    if args.out is not None:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(card.markdown, encoding="utf-8")
+        print(f"wrote {out_path}")
+    return 0
+
+
 def _cmd_refresh_roster(args: argparse.Namespace) -> int:
     """Update both NFL roster JSON files from the active whitelist."""
 
@@ -3312,6 +3399,7 @@ def main(argv: list[str] | None = None) -> int:
         "log-slip": _cmd_log_slip,
         "discover-markets": _cmd_discover_markets,
         "venue-mix": _cmd_venue_mix,
+        "venue-card": _cmd_venue_card,
     }
     try:
         return handlers[args.command](args)

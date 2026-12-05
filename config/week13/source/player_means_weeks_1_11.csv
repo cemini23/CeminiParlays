@@ -1,0 +1,9 @@
+player,team,position,gsis_id,pbp_name,games,yards_per_game,weeks,stat,source
+Jared Goff,DET,QB,00-0033106,J.Goff,10,271.60,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. Week 12 is absent. File mtime 2026-11-25. Not a book line.
+Trevor Lawrence,JAX,QB,00-0036971,T.Lawrence,10,258.50,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. Week 12 is absent. File mtime 2026-11-25. Not a book line.
+Caleb Williams,CHI,QB,00-0039918,C.Williams,7,246.71,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. Week 12 is absent. File mtime 2026-11-25. Not a book line.
+Michael Penix Jr.,ATL,QB,00-0039917,M.Penix,8,216.25,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. PENDING_T90. Not a book line.
+Joe Burrow,CIN,QB,00-0036442,J.Burrow,10,309.50,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. PENDING_T90. Not a book line.
+Brock Purdy,SF,QB,00-0037834,B.Purdy,10,262.40,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. PENDING_T90. Not a book line.
+Justin Herbert,LAC,QB,00-0036355,J.Herbert,10,185.10,1-11,pass_yds,pbp_2026.parquet weeks 1-11 only. PENDING_T90. Not a book line.
+Christian McCaffrey,SF,RB,00-0033280,C.McCaffrey,10,56.80,1-11,rush_yds,pbp_2026.parquet weeks 1-11 only. Week 12 is absent. File mtime 2026-11-25. Not a book line.

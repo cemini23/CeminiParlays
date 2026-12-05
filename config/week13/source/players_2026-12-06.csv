@@ -1,0 +1,24 @@
+player,team,opp,position,gsis_id,pbp_name,packet_team
+Jared Goff,DET,ATL,QB,00-0033106,J.Goff,DET
+Trevor Lawrence,JAX,CHI,QB,00-0036971,T.Lawrence,JAX
+Caleb Williams,CHI,JAX,QB,00-0039918,C.Williams,CHI
+Michael Penix Jr.,ATL,DET,QB,00-0039917,M.Penix,ATL
+Joe Burrow,CIN,CLE,QB,00-0036442,J.Burrow,CIN
+Brock Purdy,SF,NYG,QB,00-0037834,B.Purdy,SF
+Justin Herbert,LAC,TB,QB,00-0036355,J.Herbert,LAC
+Christian McCaffrey,SF,NYG,RB,00-0033280,C.McCaffrey,SF
+Jahmyr Gibbs,DET,ATL,RB,00-0039139,J.Gibbs,DET
+Bucky Irving,TB,LAC,RB,00-0039361,B.Irving,TB
+D'Andre Swift,CHI,JAX,RB,00-0036275,D.Swift,CHI
+Aaron Jones Sr.,MIN,CAR,RB,00-0033293,A.Jones,MIN
+Rachaad White,WAS,TEN,RB,00-0037256,R.White,WSH
+Dylan Sampson,CLE,CIN,RB,00-0040162,D.Sampson,CLE
+Devin Singletary,NYG,SF,RB,00-0035250,D.Singletary,NYG
+Chuba Hubbard,CAR,MIN,RB,00-0036555,C.Hubbard,CAR
+Ollie Gordon II,MIA,DEN,RB,00-0040198,O.Gordon,MIA
+Quinshon Judkins,CLE,CIN,RB,00-0040784,Q.Judkins,CLE
+Isiah Pacheco,DET,ATL,RB,,,DET
+Dyami Brown,WAS,TEN,WR,,,WSH
+RJ Harvey,DEN,MIA,RB,,,DEN
+Romeo Doubs,NE,BUF,WR,,,NE
+Jalen McMillan,TB,LAC,WR,,,TB

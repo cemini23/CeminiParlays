@@ -1,0 +1,6 @@
+player,team,pos,action,tag,source
+Isiah Pacheco,DET,RB,hard_exclude,out,DFS packet 2026-12-06 5:25 PM ET. Official Out and Reserve/Injured. FanDuel list also says IR.
+Dyami Brown,WAS,WR,hard_exclude,ir,DFS packet 2026-12-06 5:25 PM ET. Club roster Reserve/Injured. FanDuel injury cell is blank. Club roster wins.
+RJ Harvey,DEN,RB,flag_not_exclude,questionable,Activated off IR Saturday and remains Questionable. FanDuel Q Knee. Not a hard exclude. BENCH_BLOWOUT still blocks rush_yds_q4 OVER.
+Romeo Doubs,NE,WR,flag_not_exclude,questionable,Activated off IR Saturday and remains Questionable. FanDuel Q Shoulder. Not used on a locked ticket.
+Jalen McMillan,TB,WR,flag_not_exclude,questionable,Activated off IR Saturday and remains Questionable. FanDuel Q Knee. Not Tetairoa McMillan. Not used on a locked ticket.

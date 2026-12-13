@@ -17,7 +17,8 @@ from pathlib import Path
 
 from ceminiparlays.environment import Environment, env_for
 from ceminiparlays.markets import GAME_STATS, is_first_td
-from ceminiparlays.odds import american_to_decimal
+from ceminiparlays.odds import american_to_decimal, american_to_implied
+from ceminiparlays.prelock import NO_EVIDENCE, prelock_record, save_prelock_snapshot
 from ceminiparlays.q4_checkdown import (
     q4_receptions_over_blocked,
     q4_receptions_under_blocked,
@@ -36,6 +37,14 @@ SGP_TAX_RHO = 0.15
 SGP_TAX_WEIGHT = 0.55
 #: One player prop may sit on at most this many tickets, singles included.
 MAX_TICKETS_PER_PROP = 2
+#: Live real-money cards stay at two legs unless the operator sets a size.
+DEFAULT_LIVE_MAX_LEGS = 2
+#: Worst American price kept on a live leg. A more expensive price is heavy juice.
+DEFAULT_MAX_LIVE_JUICE = -125
+#: A heavy-juice leg stays only when model edge is above this margin.
+DEFAULT_LIVE_JUICE_MARGIN = 0.0
+#: Quarter markets that stay on paper cards and off live cards.
+LIVE_QUARTER_MARKETS = frozenset({"receptions_q4", "total_q3"})
 #: A quarter prop may not take more than this share of card stake or unit weight.
 QUARTER_STAKE_SHARE = 0.30
 #: One quarter market (for example ``receptions_q4``) may take at most this
@@ -115,6 +124,100 @@ def _leg_key(leg: EvaluatedLeg) -> tuple[str, str, str]:
     )
 
 
+def _leg_line_key(leg: EvaluatedLeg) -> tuple[str, str, str, str]:
+    """One ticket leg: entity, market, side, and the posted line."""
+
+    entity = (leg.line.player_key or leg.line.player_name or "").strip()
+    line = leg.line.line
+    line_text = "" if line is None else f"{float(line):g}"
+    return (entity, str(leg.line.stat_type), str(leg.line.side), line_text)
+
+
+def _line_signature(
+    combo: tuple[EvaluatedLeg, ...] | list[EvaluatedLeg],
+) -> frozenset[tuple[str, str, str, str]]:
+    """The exact lines on a combo. A different line is a different signature."""
+
+    return frozenset(_leg_line_key(leg) for leg in combo)
+
+
+def _over_shared_leg_cap(
+    combo: tuple[EvaluatedLeg, ...] | list[EvaluatedLeg],
+    line_counts: dict[tuple[str, str, str, str], int],
+    cap: int,
+) -> bool:
+    """True when this combo would put one exact leg past ``cap`` tickets."""
+
+    extra: dict[tuple[str, str, str, str], int] = {}
+    for leg in combo:
+        key = _leg_line_key(leg)
+        extra[key] = extra.get(key, 0) + 1
+        if line_counts.get(key, 0) + extra[key] > cap:
+            return True
+    return False
+
+
+def shared_leg_warnings(
+    tickets: list[list[EvaluatedLeg]],
+    cap: int,
+) -> list[str]:
+    """Warn when the operator raised the shared-leg cap above one ticket.
+
+    The default cap is one ticket per ``(entity, market, side, line)``.
+    A higher cap is allowed, and each shared leg prints
+    ``SHARED_LEG_CORRELATION`` so one miss is visible before lock.
+    """
+
+    if cap <= 1:
+        return []
+    seen: dict[tuple[str, str, str, str], list[int]] = {}
+    for index, ticket in enumerate(tickets, start=1):
+        for key in {_leg_line_key(leg) for leg in ticket}:
+            bucket = seen.setdefault(key, [])
+            if index not in bucket:
+                bucket.append(index)
+    warnings: list[str] = []
+    for key, indexes in seen.items():
+        if len(indexes) <= 1:
+            continue
+        entity, market, side, line = key
+        joined = ", ".join(str(item) for item in indexes)
+        warnings.append(
+            "SHARED_LEG_CORRELATION "
+            f"{entity} {market} {side} {line} on tickets {joined}. "
+            "One miss can sink every ticket that carries this leg."
+        )
+    return warnings
+
+
+def prelock_records(
+    tickets: list[list[EvaluatedLeg]],
+    *,
+    paper: bool,
+) -> list[dict[str, object]]:
+    """Displayed odds and model probabilities for every leg on the card."""
+
+    records: list[dict[str, object]] = []
+    for ticket in tickets:
+        for leg in ticket:
+            odds = _side_price(leg)
+            if odds is None:
+                odds = leg.line.leg_odds
+            model = leg.model_p if leg.model_p is not None else leg.fair_p
+            records.append(
+                prelock_record(
+                    displayed_odds=odds,
+                    model_prob=model,
+                    market=leg.line.stat_type,
+                    side=leg.line.side,
+                    line=leg.line.line,
+                    paper=paper,
+                    entity=leg.line.player_key or leg.line.player_name,
+                )
+            )
+    return records
+
+
 def _is_quarter_stat(stat: str) -> bool:
     text = str(stat or "")
     return text.endswith(("_q1", "_q2", "_q3", "_q4"))
@@ -187,6 +290,108 @@ def _note_card_caps(
         if quarter_markets is not None and _is_quarter_stat(stat) and stat not in seen_markets:
             seen_markets.add(stat)
             quarter_markets[stat] = quarter_markets.get(stat, 0.0) + 1.0
+
+
+def cap_live_slip_sizes(
+    sizes: list[int],
+    *,
+    overridden: bool = False,
+    max_legs: int = DEFAULT_LIVE_MAX_LEGS,
+) -> list[int]:
+    """Keep live tickets at ``max_legs`` unless the operator set a longer size."""
+
+    if overridden:
+        return list(sizes)
+    capped = [size for size in sizes if size <= max_legs]
+    return capped or [max_legs]
+
+
+def live_quarter_market(stat: str) -> bool:
+    """True for a quarter market that a live card does not carry."""
+
+    return str(stat or "").strip().lower() in LIVE_QUARTER_MARKETS
+
+
+def displayed_leg_odds(leg: EvaluatedLeg) -> int | None:
+    """The American price shown for this leg, or ``None`` when the cell is empty."""
+
+    odds = _side_price(leg)
+    if odds is None:
+        odds = leg.line.leg_odds
+    if odds is None:
+        return None
+    try:
+        number = int(odds)
+    except (TypeError, ValueError):
+        return None
+    if number == 0 or -100 < number < 100:
+        return None
+    return number
+
+
+def _heavier_than_juice_cap(odds: int, max_juice: int) -> bool:
+    """True when ``odds`` costs the bettor more than ``max_juice``."""
+
+    return american_to_implied(odds) > american_to_implied(max_juice) + 1e-12
+
+
+def live_juice_allowed(
+    leg: EvaluatedLeg,
+    *,
+    max_juice: int = DEFAULT_MAX_LIVE_JUICE,
+    margin: float = DEFAULT_LIVE_JUICE_MARGIN,
+) -> bool:
+    """True when the live price is inside the vig cap, or the model clears it.
+
+    A missing price is not a juice reject. The pre-lock gate handles that.
+    A heavy price stays only when ``model_p - break-even`` is above ``margin``.
+    """
+
+    odds = displayed_leg_odds(leg)
+    if odds is None or not _heavier_than_juice_cap(odds, max_juice):
+        return True
+    if leg.model_p is None:
+        return False
+    edge = float(leg.model_p) - american_to_implied(odds)
+    return edge > margin
+
+
+def filter_live_card_legs(
+    legs: list[EvaluatedLeg],
+    *,
+    allow_quarter: bool = False,
+    max_juice: int = DEFAULT_MAX_LIVE_JUICE,
+    margin: float = DEFAULT_LIVE_JUICE_MARGIN,
+) -> tuple[list[EvaluatedLeg], list[tuple[EvaluatedLeg, str]]]:
+    """Drop live quarter markets and heavy-juice legs. Paper cards skip this."""
+
+    kept: list[EvaluatedLeg] = []
+    dropped: list[tuple[EvaluatedLeg, str]] = []
+    for leg in legs:
+        if not allow_quarter and live_quarter_market(leg.line.stat_type):
+            dropped.append((leg, "live-quarter"))
+            continue
+        if not live_juice_allowed(leg, max_juice=max_juice, margin=margin):
+            dropped.append((leg, "live-juice"))
+            continue
+        kept.append(leg)
+    return kept, dropped
+
+
+def live_odds_gaps(tickets: list[list[EvaluatedLeg]]) -> list[str]:
+    """Live legs that have no displayed American price."""
+
+    notes: list[str] = []
+    for ticket in tickets:
+        for leg in ticket:
+            if displayed_leg_odds(leg) is not None:
+                continue
+            entity = leg.line.player_key or leg.line.player_name
+            notes.append(
+                "LIVE_ODDS_REQUIRED "
+                f"{entity} {leg.line.stat_type} {leg.line.side} {leg.line.line}"
+            )
+    return notes
 
 
 def _side_price(leg: EvaluatedLeg) -> int | None:
@@ -575,6 +780,7 @@ def compose_tickets(
     allow_bench_blowout: bool = False,
     min_edge: float | None = None,
     drops: FilterDrops | None = None,
+    max_tickets_per_leg: int | None = None,
 ) -> list[list[EvaluatedLeg]]:
     """Pick up to ``n_tickets`` diversified tickets from ``live``.
 
@@ -593,12 +799,16 @@ def compose_tickets(
     a team at ``spread <= -8`` is skipped unless ``allow_bench_blowout`` is set.
     A ``receptions_q4`` under on a trail-blowout team and a ``receptions_q4``
     over on a team at ``spread <= -3`` are skipped with no override.
+    ``max_tickets_per_leg`` caps one ``(entity, market, side, line)`` across
+    the card. ``None`` leaves that cap off. The CLI default is 1.
     """
 
     if n_tickets < 1:
         raise ValueError("n_tickets must be at least 1")
     if max_leg_reuse < 1:
         raise ValueError("max_leg_reuse must be at least 1")
+    if max_tickets_per_leg is not None and max_tickets_per_leg < 1:
+        raise ValueError("max_tickets_per_leg must be at least 1")
     pool = _compose_pool(
         live,
         markets,
@@ -618,6 +828,7 @@ def compose_tickets(
     prop_counts: dict[tuple[str, str, str], int] = {}
     quarter_units: dict[tuple[str, str, str], float] = {}
     quarter_markets: dict[str, float] = {}
+    line_counts: dict[tuple[str, str, str, str], int] = {}
     for size in sizes:
         if len(tickets) >= n_tickets:
             break
@@ -638,7 +849,10 @@ def compose_tickets(
         # Multi-leg keys are banned across every size. A 1-leg ticket may
         # share a key with one multi-leg ticket, not with another single.
         # The card cap is ``max_leg_reuse`` (default 2), and 30% for a quarter prop.
+        # A line-cap miss rejects that exact line only. Another line for the
+        # same player, market, and side stays eligible.
         rejected: set[frozenset[tuple[str, str, str]]] = set()
+        rejected_lines: set[frozenset[tuple[str, str, str, str]]] = set()
         while len(tickets) < n_tickets:
             room = n_tickets - len(tickets)
             blocked = single_keys if size <= 1 else multi_keys
@@ -646,6 +860,7 @@ def compose_tickets(
                 item
                 for item in scored
                 if frozenset(_leg_key(leg) for leg in item[2]) not in rejected
+                and _line_signature(item[2]) not in rejected_lines
             ]
             picked = _select_disjoint(available, room, blocked)
             if not picked:
@@ -670,9 +885,19 @@ def compose_tickets(
                         drops.exposure_cap += 1
                     rejected.add(signature)
                     continue
+                if max_tickets_per_leg is not None and _over_shared_leg_cap(
+                    combo, line_counts, max_tickets_per_leg
+                ):
+                    if drops is not None:
+                        drops.exposure_cap += 1
+                    rejected_lines.add(_line_signature(combo))
+                    continue
                 tickets.append(list(combo))
                 chosen.add(signature)
                 _note_card_caps(prop_counts, quarter_units, combo, quarter_markets)
+                for leg in combo:
+                    key = _leg_line_key(leg)
+                    line_counts[key] = line_counts.get(key, 0) + 1
                 if size <= 1:
                     single_keys |= keys
                 else:
@@ -681,6 +906,7 @@ def compose_tickets(
             if accepted == 0:
                 newly_rejected = any(
                     frozenset(_leg_key(leg) for leg in combo) in rejected
+                    or _line_signature(combo) in rejected_lines
                     for combo in picked
                 )
                 if not newly_rejected:
@@ -1049,8 +1275,16 @@ def write_dated_card_files(
     tickets: list[list[EvaluatedLeg]],
     markdown: str,
     platform: str,
+    *,
+    paper: bool = False,
+    extra_warnings: list[str] | None = None,
+    require_odds: bool = False,
 ) -> tuple[Path, Path]:
-    """Write ``hardrock_card_DATE.csv`` and ``card_DATE.md`` under ``out_dir``."""
+    """Write the dated card and its pre-lock price snapshot.
+
+    The snapshot is ``prelock_DATE.json``. A live card with a missing price
+    or model probability keeps the file and records ``PRELOCK_MISSING``.
+    """
 
     from ceminiparlays.io import write_csv
 
@@ -1065,6 +1299,18 @@ def write_dated_card_files(
         rows.extend(ticket_rows(ticket, ticket_id, platform))
     write_csv(csv_path, rows, TICKET_FIELDS)
     md_path.write_text(markdown, encoding="utf-8")
+    records = prelock_records(tickets, paper=paper)
+    if require_odds and any(row.get("displayed_odds") == NO_EVIDENCE for row in records):
+        raise ValueError(
+            "LIVE_ODDS_REQUIRED: a live leg has no displayed_odds; "
+            f"prelock_{slate_date}.json was not written"
+        )
+    save_prelock_snapshot(
+        folder / f"prelock_{slate_date}.json",
+        records,
+        paper=paper,
+        extra_warnings=extra_warnings,
+    )
     return csv_path, md_path
 
 

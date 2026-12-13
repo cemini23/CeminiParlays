@@ -68,7 +68,15 @@ OPTIONAL_LEDGER_COLUMNS = (
     "book_american_odds",
     "ticket_status_override",
     "cashout_amount_usd",
+    # Paper rows settle HIT/MISS/VOID at $0. A blank price is NO_EVIDENCE.
+    "paper",
+    "model_prob",
+    "displayed_odds",
+    "side",
+    "line",
+    "actual",
 )
+NO_EVIDENCE = "NO_EVIDENCE"
 #: A Hard Rock ticket id from the bet slip is 18 or 19 digits. A shorter digit
 #: string is a clipped OCR read. Do not pad it.
 TICKET_ID_DIGITS = range(18, 20)
@@ -118,6 +126,9 @@ class GradeSummary:
     promo_confirmed: bool = True
     net_pnl: float = 0.0
     hold_tickets: list[str] = field(default_factory=list)
+    #: Paper tickets. Price, payout, and Brier stay ``NO_EVIDENCE`` when the
+    #: card did not store them. They are not added to cash PnL.
+    paper_grades: list[dict[str, object]] = field(default_factory=list)
 
 
 def _canonical_discrete(token: str) -> str | None:
@@ -547,6 +558,120 @@ def _count_captured_legs(raw: dict[str, str]) -> int:
 
 def _flag_true(raw: str) -> bool:
     return (raw or "").strip().lower() in {"1", "true", "yes", "y", "clipped"}
+
+
+def _is_paper_row(raw: dict[str, str]) -> bool:
+    """True for a paper ticket. Cash PnL ignores the row."""
+
+    if _flag_true(raw.get("paper") or ""):
+        return True
+    mode = (raw.get("mode") or "").strip().lower()
+    if mode in {"paper", "paper_test"}:
+        return True
+    return (raw.get("stake_kind") or "").strip().lower() == "paper"
+
+
+def _money(text: str) -> float:
+    """A stake cell. ``$0`` and ``0.00`` are zero. A blank cell is an error."""
+
+    cleaned = text.strip().replace("$", "").replace(",", "")
+    if not cleaned:
+        raise ValueError("blank stake")
+    return float(cleaned)
+
+
+def _expand_paper_row(raw: dict[str, str]) -> dict[str, str]:
+    """Fill pipe cells from one-leg columns. A blank stake is ``0``."""
+
+    if not (raw.get("sides") or "").strip():
+        side = (raw.get("side") or "").strip()
+        line = (raw.get("line") or raw.get("target_line") or "").strip()
+        actual = (raw.get("actual") or "").strip()
+        if side:
+            raw["sides"] = side
+        if line and not (raw.get("lines") or "").strip():
+            raw["lines"] = line
+        if actual and not (raw.get("actuals") or "").strip():
+            raw["actuals"] = actual
+    stake = (raw.get("stake") or "").strip()
+    if not stake:
+        stake = (raw.get("ticket_stake_usd") or raw.get("real_stake_usd") or "").strip()
+    if not stake or stake.strip().lower() in {"tbd", "na", "n/a"}:
+        raw["stake"] = "0"
+    else:
+        raw["stake"] = stake
+    return raw
+
+
+def _paper_price(raw: dict[str, str]) -> object:
+    """The stored price, or ``NO_EVIDENCE`` when the cell is blank."""
+
+    for key in ("displayed_odds", "multiplier", "leg_odds", "book_american_odds"):
+        text = (raw.get(key) or "").strip()
+        if text and text.upper() != NO_EVIDENCE:
+            return text
+    return NO_EVIDENCE
+
+
+def _paper_result(labels: list[str]) -> str:
+    """Ticket result. A miss wins over a void. An open leg stays ungraded."""
+
+    if any(label == "MISS" for label in labels):
+        return "MISS"
+    if any(label in {"PENDING", "UNGRADED"} for label in labels):
+        return "UNGRADED"
+    live = [label for label in labels if label not in _DROPPED_LEG]
+    if not live:
+        return "VOID"
+    if all(label == "HIT" for label in live):
+        return "HIT"
+    return "MISS"
+
+
+def _paper_brier(raw: dict[str, str], labels: list[str]) -> object:
+    """Mean squared error, or ``NO_EVIDENCE`` when a model probability is missing."""
+
+    text = (raw.get("model_prob") or "").strip()
+    if not text or text.upper() == NO_EVIDENCE:
+        return NO_EVIDENCE
+    parts = [part.strip() for part in text.split("|")]
+    terms: list[float] = []
+    for index, label in enumerate(labels):
+        if label not in {"HIT", "MISS"}:
+            continue
+        cell = parts[index] if index < len(parts) else ""
+        if not cell and len(parts) == 1:
+            cell = parts[0]
+        if not cell:
+            return NO_EVIDENCE
+        try:
+            prob = float(cell)
+        except ValueError:
+            return NO_EVIDENCE
+        outcome = 1.0 if label == "HIT" else 0.0
+        terms.append((prob - outcome) ** 2)
+    if not terms:
+        return NO_EVIDENCE
+    return sum(terms) / len(terms)
+
+
+def _paper_grade(raw: dict[str, str], row: _Row) -> dict[str, object]:
+    """One paper ticket. Missing price, payout, and Brier are not zero."""
+
+    price = _paper_price(raw)
+    if price == NO_EVIDENCE:
+        payout: object = NO_EVIDENCE
+    else:
+        payout = 0.0
+    return {
+        "ticket_id": row.ticket_id,
+        "result": _paper_result(row.labels),
+        "legs": list(row.labels),
+        "stake": row.stake,
+        "price": price,
+        "payout": payout,
+        "brier": _paper_brier(raw, row.labels),
+    }
 
 
 def _classify_ticket_id(raw_id: str, clipped_raw: str) -> tuple[bool, bool, str]:
@@ -1021,6 +1146,7 @@ class _Row:
     stake_kind: str
     off_card: bool
     cashout_amount: float | None = None
+    paper: bool = False
 
 
 def _row_identity(raw: dict[str, str]) -> tuple[bool, bool, str, int | None, int]:
@@ -1238,12 +1364,15 @@ class _LedgerState:
     promo_terms: list[str] = field(default_factory=list)
     promo_value: float = 0.0
     promo_confirmed: bool = True
+    paper_grades: list[dict[str, object]] = field(default_factory=list)
 
     def add_row(
         self, raw: dict[str, str], row_index: int, env: _LedgerEnv
     ) -> None:
         """One ledger row. A refusal or a hold ends the row early."""
 
+        if _is_paper_row(raw):
+            raw = _expand_paper_row(dict(raw))
         row = self._open_row(raw, row_index, env)
         if row is None:
             return
@@ -1267,27 +1396,39 @@ class _LedgerState:
             self.partial_tickets.append(record)
             return None
 
+        paper = _is_paper_row(raw)
         stake_text = (raw.get("stake") or "").strip()
         if not stake_text:
-            raise ValueError(
-                f"{id_label or 'row ' + str(row_index)}: blank stake; "
-                "type the stake or remove the row"
-            )
+            if not paper:
+                raise ValueError(
+                    f"{id_label or 'row ' + str(row_index)}: blank stake; "
+                    "type the stake or remove the row"
+                )
+            stake = 0.0
+        else:
+            try:
+                stake = _money(stake_text)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{id_label or 'row ' + str(row_index)}: stake {stake_text!r} "
+                    "is not a number"
+                ) from exc
         # Width check lives in ``_leg_outcomes``. A short actuals cell still
         # raises. It is not an open leg.
         hit_count, miss_count, void_count = _leg_outcomes(raw)
         labels = leg_status_labels(raw)
-        cashout = _cashout_amount(raw)
-        if cashout is None and ticket_is_held(labels):
+        cashout = None if paper else _cashout_amount(raw)
+        if cashout is None and ticket_is_held(labels) and not paper:
             # A ticket with no miss and an open leg is not a loss and not a
             # win. Keep it off the settled stake. A CASHOUT settles now.
             # A VOID or PUSH does not go to the hold file.
+            # A paper row stays on the paper grade. It does not enter the hold.
             hold_label = id_label or f"row {row_index}"
             if hold_label not in self.hold_tickets:
                 self.hold_tickets.append(hold_label)
             return None
         return _Row(
-            stake=float(stake_text),
+            stake=stake,
             hit_count=hit_count,
             miss_count=miss_count,
             void_count=void_count,
@@ -1297,6 +1438,7 @@ class _LedgerState:
             stake_kind=(raw.get("stake_kind") or "").strip().lower(),
             off_card=off_card,
             cashout_amount=cashout,
+            paper=paper,
         )
 
     def _close_row(
@@ -1306,8 +1448,15 @@ class _LedgerState:
         env: _LedgerEnv,
         row: _Row,
     ) -> None:
-        """A settled row: the claims, the CLV, the notes, and the money."""
+        """A settled row: the claims, the CLV, the notes, and the money.
 
+        A paper row records HIT, MISS, or VOID and stops. It does not move
+        season cash PnL, and a missing price is ``NO_EVIDENCE``.
+        """
+
+        if row.paper:
+            self.paper_grades.append(_paper_grade(raw, row))
+            return
         self._claim_ticket(row.stake, row.stake_kind, row.ticket_id, raw)
         platform = normalize_platform(
             (raw.get("platform") or "").strip() or env.default_platform or "underdog"
@@ -1539,6 +1688,7 @@ class _LedgerState:
             promo_confirmed=self.promo_confirmed,
             net_pnl=self.cash_pnl + self.promo_value,
             hold_tickets=self.hold_tickets,
+            paper_grades=self.paper_grades,
         )
 
 

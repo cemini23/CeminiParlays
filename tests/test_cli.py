@@ -1009,6 +1009,7 @@ def test_compose_auto_caps_same_market_unless_disabled(tmp_path: Path, capsys) -
     base = [
         "compose",
         "--auto",
+        "--no-live-strict",
         "--legs",
         "3",
         "--n-tickets",
@@ -1026,10 +1027,10 @@ def test_compose_auto_caps_same_market_unless_disabled(tmp_path: Path, capsys) -
 
     code = main(
         [
-            *base[:6],
+            *base[:7],
             "--max-legs-per-market",
             "0",
-            *base[6:],
+            *base[7:],
         ]
     )
     out = capsys.readouterr().out
@@ -1043,6 +1044,7 @@ def test_compose_auto_caps_same_market_unless_disabled(tmp_path: Path, capsys) -
         [
             "compose",
             "--auto",
+            "--no-live-strict",
             "--legs",
             "3",
             "--n-tickets",

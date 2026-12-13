@@ -43,6 +43,10 @@ SCRIPT_NEUTRAL = "NEUTRAL"
 Q4_RECEPTION_OVER_SPREAD_CAP = -3.0
 #: A target-share leader at or above this rate never keeps the under.
 Q4_RECEPTION_UNDER_MIN_TARGETS = 3.0
+#: Q4 rush and checkdown buckets. A special-teams-only back fails both floors.
+Q4_ROLE_BUCKETS = frozenset({"q4_clock_kill", "q4_checkdown"})
+DEFAULT_MIN_OFF_SNAP_SHARE = 0.15
+DEFAULT_MIN_OFF_TOUCHES = 2.0
 #: Named RB1s who draw the bench haircut even when target-share rank is not 1.
 BENCH_BLOWOUT_RB1 = frozenset({"james cook", "kyren williams", "bhayshul tuten"})
 #: Trail-script grinders. The tag is ``BLOCKED_RB2_HURRYUP_FADE``.
@@ -130,6 +134,93 @@ def q4_receptions_over_blocked(spread: float | None) -> bool:
     if number is None:
         return False
     return number <= Q4_RECEPTION_OVER_SPREAD_CAP
+
+
+def _finite(value: float | None) -> float | None:
+    if value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number):
+        return None
+    return number
+
+
+def q4_rb_role_eligible(
+    *,
+    bucket: str,
+    snap_share: float | None,
+    offensive_touches: float | None,
+    min_snap_share: float = DEFAULT_MIN_OFF_SNAP_SHARE,
+    min_touches: float = DEFAULT_MIN_OFF_TOUCHES,
+) -> bool:
+    """True when a Q4 back clears the offensive role floor.
+
+    ``q4_clock_kill`` and ``q4_checkdown`` need a recent offensive snap share
+    at or above ``min_snap_share``, or an offensive touch count at or above
+    ``min_touches``. Either floor is enough. A kick-return-only back fails
+    both and is excluded. A missing sample on those buckets is excluded.
+    Any other bucket stays eligible.
+    """
+
+    token = (bucket or "").strip().lower()
+    if token not in Q4_ROLE_BUCKETS:
+        return True
+    share = _finite(snap_share)
+    touches = _finite(offensive_touches)
+    snap_ok = share is not None and share >= min_snap_share
+    touch_ok = touches is not None and touches >= min_touches
+    return snap_ok or touch_ok
+
+
+def filter_q4_rb_candidates(
+    rows: list[dict[str, object]],
+    *,
+    min_snap_share: float = DEFAULT_MIN_OFF_SNAP_SHARE,
+    min_touches: float = DEFAULT_MIN_OFF_TOUCHES,
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """Split Q4 candidates into eligible backs and special-teams-only backs.
+
+    ``bucket`` or ``thesis_bucket`` selects the floor. ``snap_share`` is the
+    recent offensive snap share. ``offensive_touches`` is rushes plus receptions.
+    """
+
+    kept: list[dict[str, object]] = []
+    dropped: list[dict[str, object]] = []
+    for row in rows:
+        bucket = str(row.get("bucket") or row.get("thesis_bucket") or "")
+        share = _finite(_cell_float(row.get("snap_share")))
+        touches = _finite(_cell_float(row.get("offensive_touches")))
+        if q4_rb_role_eligible(
+            bucket=bucket,
+            snap_share=share,
+            offensive_touches=touches,
+            min_snap_share=min_snap_share,
+            min_touches=min_touches,
+        ):
+            kept.append(row)
+        else:
+            dropped.append(row)
+    return kept, dropped
+
+
+def _cell_float(value: object) -> float | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    return _finite(float(text)) if _looks_float(text) else None
+
+
+def _looks_float(text: str) -> bool:
+    try:
+        float(text)
+    except (TypeError, ValueError):
+        return False
+    return True
 
 
 def starter_rb(player_name: str, target_share_rank: int | None = None) -> bool:

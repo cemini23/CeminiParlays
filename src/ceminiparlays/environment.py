@@ -10,13 +10,30 @@ import csv
 import json
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ceminiparlays.roster import normalize_team
 
 TRUTHY = {"1", "true", "yes", "y", "t", "exposed"}
 _ODDS_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: Retractable roofs. ESPN's indoor flag does not say whether the roof is shut.
+#: Allegiant Stadium (LV) is a fixed dome, not a retractable roof.
+RETRACTABLE_VENUES = frozenset({"ATL", "ARI", "DAL", "HOU", "IND"})
+FIXED_DOME_VENUES = frozenset({"LV", "DET", "NO", "MIN"})
+ROOF_STATES = frozenset({"open", "closed", "fixed_dome", "outdoor", "unknown"})
+CONFIRMED_ROOF_STATES = frozenset({"open", "closed"})
+_RETRACTABLE_ROOF = frozenset(
+    {
+        "retractable",
+        "retractable_open",
+        "retractable_closed",
+        "retractable-open",
+        "retractable-closed",
+    }
+)
+_DOME_ROOF = frozenset({"dome", "indoor", "fixed", "fixed_dome", "closed"})
+_OUTDOOR_ROOF = frozenset({"outdoor", "open", "open_air", "semi_open"})
 
 
 def _optional_float(value: str | None) -> float | None:
@@ -36,6 +53,62 @@ def _truthy(value: str | None) -> bool:
     return (value or "").strip().lower() in TRUTHY
 
 
+def _indoor_flag(value: str | None) -> bool | None:
+    """ESPN indoor boolean. A blank cell is unknown, not outdoor."""
+
+    text = (value or "").strip().lower()
+    if not text:
+        return None
+    return text in TRUTHY
+
+
+def home_team(game_id: str) -> str:
+    """Home team from an ``AWAY@HOME`` game id. A blank id returns ``""``."""
+
+    text = (game_id or "").strip()
+    if "@" not in text:
+        return ""
+    return normalize_team(text.rsplit("@", 1)[-1])
+
+
+def resolve_roof_state(
+    *,
+    game_id: str,
+    roof: str,
+    indoor: bool | None,
+    typed: str,
+) -> str:
+    """Map a roof cell onto ``open``, ``closed``, ``fixed_dome``, ``outdoor``, or ``unknown``.
+
+    A typed ``roof_state`` wins. That cell is the operator confirmation.
+    A fixed dome (LV, DET, NO, MIN) is ``fixed_dome``. Allegiant Stadium is
+    one of those domes. A retractable venue (ATL, ARI, DAL, HOU, IND) or a
+    retractable roof token stays ``unknown`` until that confirmation, or
+    until a pre-lock override file says ``open`` or ``closed``. ESPN's
+    indoor flag does not confirm a retractable roof. A desk file that omits
+    ``roof_state`` still resolves from the venue and the ``roof`` cell.
+    """
+
+    state = (typed or "").strip().lower()
+    if state and state not in ROOF_STATES:
+        names = ", ".join(sorted(ROOF_STATES))
+        raise ValueError(f"roof_state must be one of {names}, got {state!r}")
+    if state:
+        return state
+    roof_token = (roof or "").strip().lower()
+    if home_team(game_id) in FIXED_DOME_VENUES:
+        return "fixed_dome"
+    if home_team(game_id) in RETRACTABLE_VENUES or roof_token in _RETRACTABLE_ROOF:
+        return "unknown"
+    if roof_token in _OUTDOOR_ROOF:
+        return "outdoor"
+    if roof_token in _DOME_ROOF or indoor is True:
+        return "fixed_dome"
+    if indoor is False:
+        return "outdoor"
+    return "unknown"
+
+
 @dataclass(frozen=True)
 class EnvRow:
     game_id: str
@@ -51,6 +124,9 @@ class EnvRow:
     #: (the default) leaves the leg eligible; ``none`` / ``no`` / ``false``
     #: (lower-cased) tells compose and rank to skip a ``first_td`` leg.
     first_td: str = ""
+    #: ``open``, ``closed``, ``fixed_dome``, ``outdoor``, or ``unknown``.
+    #: A retractable roof stays ``unknown`` until a confirmation is typed.
+    roof_state: str = ""
 
 
 #: Keyed by ``(team, opp)`` and by ``game_id`` (both the bare id and a
@@ -79,6 +155,12 @@ def read_environment(path: Path | None) -> Environment:
             game_id = (raw.get("game_id") or "").strip()
             roof = (raw.get("roof") or "").strip().lower()
             first_td = (raw.get("first_td") or "").strip().lower()
+            roof_state = resolve_roof_state(
+                game_id=game_id,
+                roof=roof,
+                indoor=_indoor_flag(raw.get("indoor")),
+                typed=raw.get("roof_state") or "",
+            )
             row = EnvRow(
                 game_id=game_id,
                 team=team,
@@ -90,6 +172,7 @@ def read_environment(path: Path | None) -> Environment:
                 wind_mph=_optional_float(raw.get("wind_mph")),
                 precip_pop=_optional_float(raw.get("precip_pop")),
                 first_td=first_td,
+                roof_state=roof_state,
             )
             if team and opponent:
                 out[(team, opponent)] = row
@@ -206,6 +289,7 @@ def _filled_row(
         wind_mph=row.wind_mph,
         precip_pop=row.precip_pop,
         first_td=row.first_td,
+        roof_state=row.roof_state,
     )
 
 
@@ -398,6 +482,7 @@ ENV_CSV_FIELDS = [
     "wind_mph",
     "precip_pop",
     "first_td",
+    "roof_state",
 ]
 
 
@@ -479,6 +564,7 @@ def write_environment(path: Path, environment: Environment) -> None:
                     "wind_mph": _cell_float(row.wind_mph),
                     "precip_pop": _cell_float(row.precip_pop),
                     "first_td": row.first_td,
+                    "roof_state": row.roof_state,
                 }
             )
 
@@ -526,6 +612,7 @@ def write_compose_itt(
                 "wind_mph": row.wind_mph,
                 "precip_pop": row.precip_pop,
                 "first_td": row.first_td,
+                "roof_state": row.roof_state,
             }
             for row in rows
         ],
@@ -533,3 +620,89 @@ def write_compose_itt(
     resolved = Path(path)
     resolved.parent.mkdir(parents=True, exist_ok=True)
     resolved.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+@dataclass(frozen=True)
+class RoofOverride:
+    """One confirmed open or closed roof from the pre-lock override file."""
+
+    roof_state: str
+    team: str = ""
+    opponent: str = ""
+    game_id: str = ""
+
+
+def unknown_roof_warnings(environment: Environment) -> list[str]:
+    """One pre-lock warning per slate game whose roof is still unknown."""
+
+    notes: list[str] = []
+    seen: set[str] = set()
+    for row in team_env_rows(environment):
+        if row.roof_state != "unknown":
+            continue
+        label = row.game_id or f"{row.team}@{row.opponent}"
+        if label in seen:
+            continue
+        seen.add(label)
+        notes.append(
+            f"ROOF_STATE_UNKNOWN: {label} roof_state=unknown. "
+            "Confirm open or closed before lock."
+        )
+    return notes
+
+
+def read_roof_overrides(path: Path) -> list[RoofOverride]:
+    """Read confirmed ``open`` or ``closed`` rows. Any other state fails closed."""
+
+    resolved = Path(path)
+    if not resolved.is_file():
+        raise FileNotFoundError(f"roof override file missing: {resolved}")
+    found: list[RoofOverride] = []
+    with resolved.open(newline="", encoding="utf-8") as handle:
+        for raw in csv.DictReader(handle):
+            state = (raw.get("roof_state") or "").strip().lower()
+            if state not in CONFIRMED_ROOF_STATES:
+                raise ValueError(
+                    f"roof override must be open or closed, got {state!r}"
+                )
+            found.append(
+                RoofOverride(
+                    roof_state=state,
+                    team=normalize_team(raw.get("team") or ""),
+                    opponent=normalize_team(raw.get("opp") or raw.get("opponent") or ""),
+                    game_id=(raw.get("game_id") or "").strip(),
+                )
+            )
+    return found
+
+
+def _override_state(row: EnvRow, overrides: list[RoofOverride]) -> str | None:
+    for item in overrides:
+        if item.game_id and item.game_id == row.game_id:
+            return item.roof_state
+        pair = item.team and item.opponent
+        if pair and item.team == row.team and item.opponent == row.opponent:
+            return item.roof_state
+    return None
+
+
+def apply_roof_overrides(
+    environment: Environment,
+    overrides: list[RoofOverride],
+) -> Environment:
+    """Replace ``roof_state`` where the override file confirms open or closed.
+
+    A retractable venue with no matching row stays ``unknown``.
+    """
+
+    if not environment or not overrides:
+        return environment
+    updated = dict(environment)
+    for key, row in list(environment.items()):
+        if not isinstance(row, EnvRow):
+            continue
+        state = _override_state(row, overrides)
+        if state is None or state == row.roof_state:
+            continue
+        updated[key] = replace(row, roof_state=state)
+    return updated

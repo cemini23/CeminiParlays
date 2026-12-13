@@ -41,13 +41,18 @@ from ceminiparlays.proppricing import (
 from ceminiparlays.compose import (
     TICKET_FIELDS,
     FilterDrops,
+    cap_live_slip_sizes,
     compose_tickets,
     concentration_warnings,
     drop_unavailable_first_td,
     estimate_multiplier,
+    filter_live_card_legs,
+    live_odds_gaps,
     multi_leg_duplicates,
     player_stat_ticket_counts,
+    prelock_records,
     resolve_slate_date,
+    shared_leg_warnings,
     sync_card_files,
     tally_scratch_inactive,
     ticket_rows,
@@ -69,6 +74,7 @@ from ceminiparlays.discovery import (
     write_state,
 )
 from ceminiparlays.environment import (
+    apply_roof_overrides,
     discover_environment_odds,
     env_for,
     env_rows_for_games,
@@ -77,10 +83,13 @@ from ceminiparlays.environment import (
     merge_environment_odds,
     missing_env_games,
     read_environment,
+    read_roof_overrides,
     require_complete_env_odds,
+    unknown_roof_warnings,
     write_compose_itt,
     write_environment,
 )
+from ceminiparlays.prelock import save_prelock_snapshot
 from ceminiparlays.late_active import (
     apply_inactive_scratch,
     in_game_exit_warnings,
@@ -909,6 +918,54 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "One player and market may appear on at most this many tickets. "
             "Default 2."
+        ),
+    )
+    compose.add_argument(
+        "--max-tickets-per-leg",
+        type=int,
+        default=1,
+        help=(
+            "Cap tickets that share one (entity, market, side, line). "
+            "Default 1. A higher cap prints SHARED_LEG_CORRELATION."
+        ),
+    )
+    compose.add_argument(
+        "--paper",
+        action="store_true",
+        help=(
+            "Mark the card as paper. A missing price is NO_EVIDENCE and "
+            "does not print PRELOCK_MISSING. Paper cards skip live-strict."
+        ),
+    )
+    compose.add_argument(
+        "--live-strict",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Live cards stay at 2 legs unless --legs or --slip-size is set, "
+            "keep one ticket per leg line, and drop receptions_q4, total_q3, "
+            "and juice heavier than --max-live-juice. --no-live-strict turns "
+            "this off. --paper turns it off too."
+        ),
+    )
+    compose.add_argument(
+        "--max-live-juice",
+        type=int,
+        default=-125,
+        help="Worst American price kept on a live leg. Default -125.",
+    )
+    compose.add_argument(
+        "--allow-live-quarter",
+        action="store_true",
+        help="Keep receptions_q4 and total_q3 on a live card.",
+    )
+    compose.add_argument(
+        "--roof-override",
+        type=Path,
+        default=None,
+        help=(
+            "CSV of confirmed open or closed roofs. A retractable venue "
+            "with no row stays unknown."
         ),
     )
     compose.add_argument(
@@ -2315,6 +2372,15 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     if legs_text is None and auto:
         legs_text = "2"
     sizes = resolve_slip_sizes(args.slip_size, legs_text)
+    paper_card = bool(getattr(args, "paper", False))
+    live_strict = (not paper_card) and bool(getattr(args, "live_strict", True))
+    if live_strict:
+        legs_set = getattr(args, "legs", None)
+        slip_size = getattr(args, "slip_size", 2)
+        size_override = bool(legs_set is not None and str(legs_set).strip()) or (
+            slip_size is not None and int(slip_size) > 2
+        )
+        sizes = cap_live_slip_sizes(sizes, overridden=size_override)
     min_odds = args.min_odds
     max_odds = args.max_odds
     if auto:
@@ -2422,6 +2488,13 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     roster = _roster_for(args, roster_handoff)
     env_path = _env_path(args)
     environment = _environment_with_odds(env_path, lines, _odds_path_from_args(args))
+    override_path = getattr(args, "roof_override", None)
+    if override_path is not None:
+        environment = apply_roof_overrides(
+            environment, read_roof_overrides(Path(override_path))
+        )
+    for note in unknown_roof_warnings(environment):
+        print(f"WARNING {note}")
     live, excluded = evaluate_legs(
         lines,
         dists,
@@ -2496,6 +2569,21 @@ def _cmd_compose(args: argparse.Namespace) -> int:
 
     drops = FilterDrops()
     tally_scratch_inactive(drops, excluded)
+    if live_strict:
+        live, live_drops = filter_live_card_legs(
+            live,
+            allow_quarter=bool(getattr(args, "allow_live_quarter", False)),
+            max_juice=int(getattr(args, "max_live_juice", -125) or -125),
+        )
+        for leg, reason in live_drops:
+            print(
+                f"  dropped {leg.line.player_name}: {reason} "
+                f"{leg.line.stat_type}"
+            )
+    per_leg_cap = 1 if live_strict else int(getattr(args, "max_tickets_per_leg", 1) or 1)
+    reuse_cap = int(getattr(args, "max_leg_reuse", 2) or 2)
+    if per_leg_cap > reuse_cap:
+        reuse_cap = per_leg_cap
     tickets = compose_tickets(
         live,
         n_tickets=compose_limit,
@@ -2506,16 +2594,19 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         environment=environment,
         max_legs_per_market=max_legs_per_market,
         allow_high_receiving=bool(getattr(args, "allow_rec_line", False)),
-        max_leg_reuse=int(getattr(args, "max_leg_reuse", 2) or 2),
+        max_leg_reuse=reuse_cap,
         allow_bench_blowout=bool(getattr(args, "allow_bench_blowout", False)),
         drops=drops,
+        max_tickets_per_leg=per_leg_cap,
     )
     dupes = multi_leg_duplicates(tickets)
-    if dupes:
+    if per_leg_cap <= 1 and dupes:
         print(f"composed={len(tickets)} requested={requested_tickets} out={out_dir}")
         for item in dupes:
             print(f"DUPLICATE_LEG {item}")
         return 2
+    for note in shared_leg_warnings(tickets, per_leg_cap):
+        print(f"WARNING {note}")
     # --env-csv fails closed on every blank team row before compose_itt.json.
     # --environment keeps the ticket-level blank check below.
     if _env_odds_required(args):
@@ -2639,6 +2730,28 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         card = card + "\n" + "\n".join(extra)
     card_path = out_dir / "card.txt"
     card_path.write_text(card + "\n", encoding="utf-8")
+    roof_notes = unknown_roof_warnings(environment)
+    if live_strict and tickets:
+        missing_prices = live_odds_gaps(tickets)
+        if missing_prices:
+            for note in missing_prices:
+                print(f"WARNING {note}")
+            print(
+                "LIVE_ODDS_REQUIRED: displayed_odds missing; "
+                "prelock file was not written"
+            )
+            return 2
+    prelock_path = out_dir / "prelock.json"
+    gaps = save_prelock_snapshot(
+        prelock_path,
+        prelock_records(tickets, paper=paper_card),
+        paper=paper_card,
+        extra_warnings=roof_notes,
+    )
+    for note in gaps:
+        if note.startswith("ROOF_STATE_UNKNOWN"):
+            continue
+        print(f"WARNING {note}")
     payload = _compose_card_payload(
         captured_at=captured_at,
         platform=platform,
@@ -2666,6 +2779,7 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         print(f"warning: {warning}")
     print(card)
     print(f"wrote {card_path}")
+    print(f"wrote {prelock_path}")
     print(f"wrote {json_path}")
     if md_path is not None:
         print(f"wrote {md_path}")
@@ -2689,6 +2803,9 @@ def _cmd_compose(args: argparse.Namespace) -> int:
             tickets,
             markdown,
             platform,
+            paper=paper_card,
+            extra_warnings=roof_notes,
+            require_odds=live_strict,
         )
         for synced in sync_card_files([card_csv, card_md_dated], sync_dirs):
             print(f"synced {synced}")

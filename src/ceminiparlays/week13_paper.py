@@ -38,6 +38,7 @@ from ceminiparlays.grade_card import (
     actual_stat,
 )
 from ceminiparlays.names import AliasRequiredError, loose_name
+from ceminiparlays.prelock import prelock_record_from_mapping, save_prelock_snapshot
 from ceminiparlays.resources import REPO_ROOT
 from ceminiparlays.roster import normalize_team
 
@@ -947,7 +948,13 @@ def write_card(card: dict[str, object], out_dir: Path | None = None) -> list[Pat
     }
     json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     md_path.write_text(_markdown(card), encoding="utf-8")
-    written = [csv_path, json_path, md_path, pending_path]
+    prelock_path = target / f"prelock_{SLATE_DAY}.json"
+    save_prelock_snapshot(
+        prelock_path,
+        [prelock_record_from_mapping(row, paper=True) for row in rows],
+        paper=True,
+    )
+    written = [csv_path, json_path, md_path, pending_path, prelock_path]
     if out_dir is None:
         SLATE_DIR.mkdir(parents=True, exist_ok=True)
         copies: list[Path] = []

@@ -172,10 +172,12 @@ def test_default_write_copies_the_slate_once(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr("ceminiparlays.week13_paper.OUT_DIR", out)
     monkeypatch.setattr("ceminiparlays.week13_paper.SLATE_DIR", slate)
     written = write_card(build_card())
-    assert len(written) == 8
+    assert len(written) == 10
     assert (out / "paper_tickets_2026-12-06.csv").is_file()
+    assert (out / "prelock_2026-12-06.json").is_file()
     assert (slate / "pending_t90_2026-12-06.csv").is_file()
     assert (slate / "paper_tickets_2026-12-06.md").is_file()
+    assert (slate / "prelock_2026-12-06.json").is_file()
 
 
 def _rush(row: dict[str, str], yards: float, quarter: int = 4) -> dict:

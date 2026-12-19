@@ -229,6 +229,14 @@
     "kenneth_walker": {
       "name": "Kenneth Walker III",
       "team": "KC"
+    },
+    "darnell_mooney": {
+      "name": "Darnell Mooney",
+      "team": "NYG"
+    },
+    "mike_evans": {
+      "name": "Mike Evans",
+      "team": "SF"
     }
   }
 }

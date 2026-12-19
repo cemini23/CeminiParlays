@@ -29,6 +29,7 @@ PROTECTED_MODULES: frozenset[str] = frozenset(
         "hardrock_book.py",  # public sportsbook read
         "odds_api.py",  # licensed HTTP
         "jev_client.py",  # licensed HTTP
+        "slate_fetch.py",  # licensed HTTP for ESPN and NWS slate inputs
         "jev_gate.py",  # frozen by design-log 001
         "jev_sizing.py",  # frozen by design-log 001
         "odds.py",  # the body of american_to_implied is frozen
@@ -101,9 +102,9 @@ BANNED_IMPORT_ROOTS: frozenset[str] = frozenset(
 )
 
 #: The only modules allowed to open an HTTP connection, per ``test_no_network``.
-#: All three are also protected, so this tool never proposes a change to one.
+#: Each one is also protected, so this tool never proposes a change to one.
 LICENSED_HTTP: frozenset[str] = frozenset(
-    {"odds_api.py", "jev_client.py", "hardrock_book.py"}
+    {"odds_api.py", "jev_client.py", "hardrock_book.py", "slate_fetch.py"}
 )
 
 

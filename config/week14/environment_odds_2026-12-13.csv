@@ -1,0 +1,25 @@
+team,opp,spread,implied_total,over_under,provider,details,source_url,retrieved_et,label
+ATL,CLE,3,17.25,37.5,DraftKings,CLE -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+CLE,ATL,-3,20.25,37.5,DraftKings,CLE -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+CHI,MIA,-16.5,28,39.5,DraftKings,CHI -16.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+MIA,CHI,16.5,11.5,39.5,DraftKings,CHI -16.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+DEN,NYJ,-3,23.25,43.5,DraftKings,DEN -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+NYJ,DEN,3,20.25,43.5,DraftKings,DEN -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+HOU,WAS,-3,24.25,45.5,DraftKings,HOU -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+WAS,HOU,3,21.25,45.5,DraftKings,HOU -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+IND,PHI,3,19.25,41.5,DraftKings,PHI -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+PHI,IND,-3,22.25,41.5,DraftKings,PHI -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+KC,CIN,-2.5,26,49.5,DraftKings,KC -2.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+CIN,KC,2.5,23.5,49.5,DraftKings,KC -2.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+NO,CAR,5.5,20,45.5,DraftKings,CAR -5.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+CAR,NO,-5.5,25.5,45.5,DraftKings,CAR -5.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+TB,BAL,2.5,20.5,43.5,DraftKings,BAL -2.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+BAL,TB,-2.5,23,43.5,DraftKings,BAL -2.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+TEN,DET,9.5,22,53.5,DraftKings,DET -9.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+DET,TEN,-9.5,31.5,53.5,DraftKings,DET -9.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+LAC,LV,3,20.25,43.5,DraftKings,LV -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+LV,LAC,-3,23.25,43.5,DraftKings,LV -3,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+LAR,SF,5.5,20.5,46.5,DraftKings,SF -5.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+SF,LAR,-5.5,26,46.5,DraftKings,SF -5.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+NYG,SEA,9.5,15,39.5,DraftKings,SEA -9.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED
+SEA,NYG,-9.5,24.5,39.5,DraftKings,SEA -9.5,https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213,2026-12-13 10:18 AM ET,CLAIMED

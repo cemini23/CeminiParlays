@@ -7,6 +7,7 @@ silent filter (a dropped leg is worse than a refused flag).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 #: Yardage props (the ``--auto`` default family).
@@ -18,20 +19,14 @@ COUNT_STATS = frozenset({"receptions", "rush_att", "pass_tds", "two_plus_td"})
 #: Game markets (Odds API h2h / spreads / totals). Compose ``--auto`` skips these.
 GAME_STATS = frozenset({"moneyline", "spread", "total"})
 
-#: Promoted by the 2026-10-17 v3 two-key gate. See canon C24.
-#: History and the live slate both passed. rush_yds_q4 entered on the v3
-#: lambda. The v1 tokens rec_longest and rush_longest stay withdrawn.
-#: receptions_q1 stays out.
-PROMOTED_MARKETS = frozenset(
-    {
-        "rec_yds_q3",
-        "rec_yds_q4",
-        "receptions_q4",
-        "rush_yds_q4",
-        "pass_yds_q4",
-        "interceptions",
-        "total_q3",
-    }
+#: Full-game tokens that survived the 2026-10-17 gate and the later quarter ban.
+#: Quarter props are not in this set. See canon C26.
+PROMOTED_MARKETS = frozenset({"interceptions"})
+
+#: Coin-flip quarter props. No flag, paper card, or whitelist can put them back.
+_QUARTER_PROP = re.compile(
+    r"quarter|(?:^|[^a-z0-9])(?:q[1-4]|[1-4]q)(?:[^a-z0-9]|$)|_q[1-4](?:[^a-z0-9]|$)",
+    re.IGNORECASE,
 )
 
 LEGAL_MARKETS = frozenset(YARDS_STATS | TD_STATS | COUNT_STATS | GAME_STATS | PROMOTED_MARKETS)
@@ -54,6 +49,21 @@ AUTO_MARKETS = ("pass_yds", "rush_yds", "rec_yds")
 FIRST_TD = "first_td"
 ANYTIME_TD = "anytime_td"
 TWO_PLUS_TD = "two_plus_td"
+
+
+def is_banned_quarter_prop(stat_type: str) -> bool:
+    """True for every single-quarter or coin-flip quarter prop.
+
+    The ban covers ``pass_yds_q4``, ``receptions_q1``, ``1Q receptions``,
+    ``quarter`` rushing or receiving yards, quarter touchdowns, and any token
+    that matches ``quarter``, ``1Q``–``4Q``, or ``q1``–``q4``. No caller can
+    turn this off.
+    """
+
+    token = (stat_type or "").strip().lower()
+    if not token:
+        return False
+    return _QUARTER_PROP.search(token) is not None
 
 
 def canonical_stat(stat_type: str) -> str:
@@ -100,13 +110,21 @@ def parse_markets(value: str | Iterable[str] | None) -> list[str]:
 
     tokens = _tokens(value)
     canonical: list[str] = []
+    banned: list[str] = []
     unknown: list[str] = []
     for token in tokens:
         mapped = MARKET_ALIASES.get(token, token)
-        if mapped not in LEGAL_MARKETS:
+        if is_banned_quarter_prop(token) or is_banned_quarter_prop(mapped):
+            banned.append(token)
+        elif mapped not in LEGAL_MARKETS:
             unknown.append(token)
         elif mapped not in canonical:
             canonical.append(mapped)
+    if banned:
+        raise ValueError(
+            "BANNED_QUARTER_PROP: "
+            f"{', '.join(banned)}. Quarter props are permanently banned."
+        )
     if unknown:
         raise ValueError(
             f"unknown --markets token(s): {', '.join(unknown)}; "

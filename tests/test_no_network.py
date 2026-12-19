@@ -15,9 +15,9 @@ BANNED = {
 }
 
 #: The only modules allowed to open an HTTP connection. The Odds API client,
-#: the public Hard Rock odds read, and the tiered Jev client are licensed
-#: paths. Every other module stays offline.
-LICENSED_HTTP = {"odds_api.py", "jev_client.py", "hardrock_book.py"}
+#: the public Hard Rock odds read, the tiered Jev client, and the public
+#: ESPN/NWS slate fetcher are licensed paths. Every other module stays offline.
+LICENSED_HTTP = {"odds_api.py", "jev_client.py", "hardrock_book.py", "slate_fetch.py"}
 
 
 def test_source_has_no_network_clients() -> None:

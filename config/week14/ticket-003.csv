@@ -1,0 +1,3 @@
+ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
+core-003,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,receptions,2.5,less,,,115,,,,0.531812,
+core-003,2026-12-13,hardrock,Darnell Mooney,darnell_mooney,NYG,SEA,rec_yds,15.5,less,,,-115,,,,0.589123,

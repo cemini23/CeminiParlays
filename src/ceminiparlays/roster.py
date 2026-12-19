@@ -329,6 +329,27 @@ def refresh_roster_files(
     return diff
 
 
+def reconcile_roster(
+    roster: Roster,
+    official: Mapping[str, str],
+) -> tuple[Roster, list[str]]:
+    """Prefer the official slate club and list every static-team change.
+
+    The static JSON file is not rewritten. A name that is absent from
+    ``official`` keeps its static club.
+    """
+
+    updated = apply_active_teams(roster, official)
+    warnings: list[str] = []
+    for key, player in roster.players.items():
+        new = updated.players[key]
+        if new.team != player.team:
+            warnings.append(
+                f"TEAM_MISMATCH {player.name} static={player.team} official={new.team}"
+            )
+    return updated, warnings
+
+
 def roster_mismatch(line: LineRow, roster: Roster) -> str | None:
     """Return ``wrong-team`` when a known player is typed on another club.
 

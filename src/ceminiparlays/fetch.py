@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ceminiparlays.io import LineRow, write_csv
-from ceminiparlays.markets import is_td_market
+from ceminiparlays.markets import is_banned_quarter_prop, is_td_market
 from ceminiparlays.names import fold_name
 from ceminiparlays.odds import devig_multiway
 from ceminiparlays.book_team import canonical_team
@@ -536,6 +536,9 @@ def _rows_for_market(
 ) -> list[dict[str, object]]:
     """Dispatch one market onto its row builder."""
 
+    if is_banned_quarter_prop(stat):
+        notes.append(f"BANNED_QUARTER_PROP {stat}")
+        return []
     if stat == "moneyline":
         return _h2h_rows(outcomes, **ctx)
     if stat == "spread":
@@ -596,3 +599,83 @@ def write_fetch_csv(path: Path, rows: list[dict[str, object]], *, force: bool) -
         raise ValueError(f"{path} exists; pass --force to overwrite")
     cleaned = [{field: row.get(field, "") for field in SLATE_FIELDS} for row in rows]
     write_csv(path, cleaned, SLATE_FIELDS)
+
+
+def odds_cache_paths(directory: Path, day: str) -> tuple[Path, Path]:
+    """Raw Odds API JSON and the normalized Hard Rock lines CSV for one slate."""
+
+    folder = Path(directory)
+    return folder / f"odds_api_{day}.json", folder / f"hardrock_lines_{day}.csv"
+
+
+def team_map_from_roster_csv(path: Path) -> dict[str, str]:
+    """Map ``fold_name`` to a team. A key that maps to two teams is omitted."""
+
+    import csv
+
+    groups: dict[str, set[str]] = {}
+    with Path(path).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            name = (row.get("player") or "").strip()
+            team = canonical_team((row.get("team") or "").strip())
+            if not name or not team:
+                continue
+            groups.setdefault(fold_name(name), set()).add(team)
+    return {key: next(iter(teams)) for key, teams in groups.items() if len(teams) == 1}
+
+
+def assert_cache_has_no_secret(text: str, secret: str) -> None:
+    """Refuse a cache body that still contains the key or an apiKey field."""
+
+    if secret and secret in text:
+        raise ValueError("refusing to write an odds cache that contains the API key")
+    lowered = text.lower()
+    if "apikey=" in lowered or '"apikey"' in lowered:
+        raise ValueError("refusing to write an odds cache that contains an API key field")
+
+
+def write_hardrock_cache(
+    directory: Path,
+    day: str,
+    payload: dict[str, Any],
+    *,
+    roster_csv: Path | None,
+    secret: str,
+    captured_at: str,
+    force: bool,
+) -> tuple[Path, Path, list[str]]:
+    """Write the raw JSON and the lines CSV. The secret is checked, then discarded."""
+
+    raw_path, csv_path = odds_cache_paths(directory, day)
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
+    notes = [str(item) for item in (payload.get("notes") or [])]
+    team_by_key = None
+    if roster_csv is not None and Path(roster_csv).is_file():
+        team_by_key = team_map_from_roster_csv(Path(roster_csv))
+    mismatch: list[str] = []
+    rows = rows_from_events(
+        [item for item in (payload.get("odds") or []) if isinstance(item, dict)],
+        platform_filter={"hardrock"},
+        roster=None,
+        slate_id=day,
+        captured_at=captured_at,
+        notes=mismatch,
+        team_by_key=team_by_key,
+    )
+    body = {
+        "slate_date": day,
+        "sport": payload.get("sport") or "",
+        "bookmakers": payload.get("bookmakers") or "",
+        "events": payload.get("events") or [],
+        "odds": payload.get("odds") or [],
+        "markets_requested": payload.get("markets_requested") or [],
+        "markets_skipped": payload.get("markets_skipped") or [],
+        "markets_returned": payload.get("markets_returned") or [],
+        "credits": payload.get("credits") or {},
+        "notes": notes + mismatch,
+    }
+    text = json.dumps(body, indent=2, sort_keys=True)
+    assert_cache_has_no_secret(text, secret)
+    raw_path.write_text(text + "\n", encoding="utf-8")
+    write_fetch_csv(csv_path, rows, force=force or not csv_path.exists())
+    return raw_path, csv_path, mismatch

@@ -1,0 +1,13 @@
+game,kick,roof,roof_state,nws_temp_f,nws_wind,nws_gust_mph,nws_pop,nws_short,source,retrieved
+ATL@CLE,1:00 PM ET,open,outdoor,50,12 mph SW,,68,Light Rain Likely,"https://api.weather.gov/gridpoints/CLE/83,65/forecast/hourly",2026-12-13 10:18 AM ET
+CHI@MIA,1:00 PM ET,open,outdoor,82,18 mph E,,16,Slight Chance Rain Showers,"https://api.weather.gov/gridpoints/MFL/107,58/forecast/hourly",2026-12-13 10:18 AM ET
+DEN@NYJ,1:00 PM ET,open,outdoor,54,9 mph S,,2,Sunny,"https://api.weather.gov/gridpoints/OKX/30,46/forecast/hourly",2026-12-13 10:18 AM ET
+HOU@WAS,1:00 PM ET,open,outdoor,55,9 mph S,,2,Mostly Cloudy,"https://api.weather.gov/gridpoints/LWX/102,73/forecast/hourly",2026-12-13 10:18 AM ET
+IND@PHI,1:00 PM ET,open,outdoor,56,10 mph S,,1,Sunny,"https://api.weather.gov/gridpoints/PHI/50,76/forecast/hourly",2026-12-13 10:18 AM ET
+KC@CIN,1:00 PM ET,open,outdoor,50,6 mph S,,47,Chance Light Rain,"https://api.weather.gov/gridpoints/ILN/35,38/forecast/hourly",2026-12-13 10:18 AM ET
+NO@CAR,1:00 PM ET,open,outdoor,58,3 mph E,,9,Mostly Cloudy,"https://api.weather.gov/gridpoints/GSP/118,65/forecast/hourly",2026-12-13 10:18 AM ET
+TB@BAL,1:00 PM ET,open,outdoor,56,9 mph S,,2,Partly Sunny,"https://api.weather.gov/gridpoints/LWX/109,90/forecast/hourly",2026-12-13 10:18 AM ET
+TEN@DET,1:00 PM ET,dome,fixed_dome,skip,skip,skip,skip,skip,fixed_dome; no NWS request,2026-12-13 10:18 AM ET
+LAC@LV,4:05 PM ET,dome,fixed_dome,skip,skip,skip,skip,skip,fixed_dome; no NWS request,2026-12-13 10:18 AM ET
+LAR@SF,4:25 PM ET,open,outdoor,57,6 mph NW,,0,Sunny,"https://api.weather.gov/gridpoints/MTR/97,86/forecast/hourly",2026-12-13 10:18 AM ET
+NYG@SEA,4:25 PM ET,open,outdoor,47,5 mph S,,83,Light Rain,"https://api.weather.gov/gridpoints/SEW/125,67/forecast/hourly",2026-12-13 10:18 AM ET

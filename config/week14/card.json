@@ -1,0 +1,6306 @@
+{
+  "captured_at": "2026-12-13T15:25:06Z",
+  "platform": "hardrock",
+  "reason": "ok",
+  "edge_gate": "pass",
+  "min_edge": 0.01,
+  "bankroll": 20.0,
+  "stake_rule": "quarter-kelly 5% cap",
+  "n_tickets": 5,
+  "tickets": [
+    {
+      "ticket_id": "compose-001",
+      "n_legs": 1,
+      "multiplier": 2.75,
+      "multiplier_source": "cli",
+      "multiplier_unconfirmed": false,
+      "p_joint": 0.8646647167633872,
+      "ev": 1.3778279710993147,
+      "stake": 1.0,
+      "legs": [
+        {
+          "player_name": "Braelon Allen",
+          "player_key": "braelon_allen",
+          "team": "NYJ",
+          "opp": "DEN",
+          "stat_type": "receptions_q4",
+          "side": "more",
+          "line": 0.5,
+          "bet_over": 175,
+          "bet_under": -250,
+          "leg_odds": null,
+          "slip_odds": null,
+          "fair_p": 0.8646647167633873,
+          "model_p": 0.8646647167633873,
+          "model_source": "distribution",
+          "market_implied_p": 0.31734374673808396,
+          "prop_edge": 0.5473209700253033,
+          "edge_status": "",
+          "source": "distribution",
+          "warn": "",
+          "injury_status": "",
+          "ticket_id": "",
+          "captured_at": "2026-12-13 10:18 ET"
+        }
+      ]
+    },
+    {
+      "ticket_id": "compose-002",
+      "n_legs": 1,
+      "multiplier": 1.9090909090909092,
+      "multiplier_source": "cli",
+      "multiplier_unconfirmed": false,
+      "p_joint": 0.999999999,
+      "ev": 0.9090909071818183,
+      "stake": 1.0,
+      "legs": [
+        {
+          "player_name": "Deion Burks",
+          "player_key": "deion_burks",
+          "team": "IND",
+          "opp": "PHI",
+          "stat_type": "rec_yds",
+          "side": "less",
+          "line": 10.5,
+          "bet_over": -120,
+          "bet_under": -110,
+          "leg_odds": null,
+          "slip_odds": null,
+          "fair_p": 0.999999999,
+          "model_p": 0.999999999,
+          "model_source": "distribution",
+          "market_implied_p": 0.48879598852124323,
+          "prop_edge": 0.5112040104787567,
+          "edge_status": "",
+          "source": "distribution",
+          "warn": "",
+          "injury_status": "",
+          "ticket_id": "",
+          "captured_at": "2026-12-13 10:18 ET"
+        }
+      ]
+    },
+    {
+      "ticket_id": "compose-003",
+      "n_legs": 1,
+      "multiplier": 1.9090909090909092,
+      "multiplier_source": "cli",
+      "multiplier_unconfirmed": false,
+      "p_joint": 0.999999999,
+      "ev": 0.9090909071818183,
+      "stake": 1.0,
+      "legs": [
+        {
+          "player_name": "Shedeur Sanders",
+          "player_key": "shedeur_sanders",
+          "team": "CLE",
+          "opp": "ATL",
+          "stat_type": "pass_yds",
+          "side": "less",
+          "line": 181.5,
+          "bet_over": -120,
+          "bet_under": -110,
+          "leg_odds": null,
+          "slip_odds": null,
+          "fair_p": 0.999999999,
+          "model_p": 0.999999999,
+          "model_source": "distribution",
+          "market_implied_p": 0.48879598852124323,
+          "prop_edge": 0.5112040104787567,
+          "edge_status": "",
+          "source": "distribution",
+          "warn": "",
+          "injury_status": "",
+          "ticket_id": "",
+          "captured_at": "2026-12-13 10:18 ET"
+        }
+      ]
+    },
+    {
+      "ticket_id": "compose-004",
+      "n_legs": 1,
+      "multiplier": 1.9090909090909092,
+      "multiplier_source": "cli",
+      "multiplier_unconfirmed": false,
+      "p_joint": 0.999999999,
+      "ev": 0.9090909071818183,
+      "stake": 1.0,
+      "legs": [
+        {
+          "player_name": "Tony Pollard",
+          "player_key": "tony_pollard",
+          "team": "TEN",
+          "opp": "DET",
+          "stat_type": "rec_yds",
+          "side": "less",
+          "line": 17.5,
+          "bet_over": -120,
+          "bet_under": -110,
+          "leg_odds": null,
+          "slip_odds": null,
+          "fair_p": 0.999999999,
+          "model_p": 0.999999999,
+          "model_source": "distribution",
+          "market_implied_p": 0.48879598852124323,
+          "prop_edge": 0.5112040104787567,
+          "edge_status": "",
+          "source": "distribution",
+          "warn": "",
+          "injury_status": "",
+          "ticket_id": "",
+          "captured_at": "2026-12-13 10:18 ET"
+        }
+      ]
+    },
+    {
+      "ticket_id": "compose-005",
+      "n_legs": 1,
+      "multiplier": 1.9090909090909092,
+      "multiplier_source": "cli",
+      "multiplier_unconfirmed": false,
+      "p_joint": 0.99512779883832,
+      "ev": 0.8997894341458839,
+      "stake": 1.0,
+      "legs": [
+        {
+          "player_name": "Jaylen Wright",
+          "player_key": "jaylen_wright",
+          "team": "MIA",
+          "opp": "CHI",
+          "stat_type": "rush_yds",
+          "side": "less",
+          "line": 29.5,
+          "bet_over": -120,
+          "bet_under": -110,
+          "leg_odds": null,
+          "slip_odds": null,
+          "fair_p": 0.99512779883832,
+          "model_p": 0.99512779883832,
+          "model_source": "distribution",
+          "market_implied_p": 0.48879598852124323,
+          "prop_edge": 0.5063318103170769,
+          "edge_status": "",
+          "source": "distribution",
+          "warn": "",
+          "injury_status": "",
+          "ticket_id": "",
+          "captured_at": "2026-12-13 10:18 ET"
+        }
+      ]
+    }
+  ],
+  "dropped": [
+    {
+      "player_name": "Isaiah Bond",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tylan Wallace",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Charlie Woerner",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dylan Sampson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Austin Hooper",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zachariah Branch",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Pitts",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Khalil Herbert",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Harold Fannin Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bijan Robinson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "KC Concepcion",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Denzel Boston",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jerry Jeudy",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jam Miller",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Raheim Sanders",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Blake Whiteheart",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jahan Dotson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malachi Corley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zaire Mitchell-Paden",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bijan Robinson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Raheim Sanders",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tylan Wallace",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Denzel Boston",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "KC Concepcion",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dylan Sampson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Bond",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Harold Fannin Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jerry Jeudy",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Blake Whiteheart",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carsen Ryan",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Charlie Woerner",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nick Muse",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Austin Hooper",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Pitts",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zachariah Branch",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Blair",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jam Miller",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Olamide Zaccheaus",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Khalil Herbert",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malachi Corley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jahan Dotson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zaire Mitchell-Paden",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Pitts",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "KC Concepcion",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Harold Fannin Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Denzel Boston",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jahan Dotson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zachariah Branch",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jerry Jeudy",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bijan Robinson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Raheim Sanders",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dylan Sampson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "ATL@CLE total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bucky Irving",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justice Hill",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cade Otton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Godwin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emeka Egbuka",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mark Andrews",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Derrick Henry",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kameron Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bauer Sharp",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tez Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Payne Durham",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen McMillan",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ted Hurst III",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sean Tucker",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ja'Kobi Lane",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Devontez Walker",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elijah Sarratt",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Cuevas",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ko Kieft",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nick Vannett",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Gage Larvadain",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justice Hill",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mark Andrews",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Godwin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bucky Irving",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emeka Egbuka",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cade Otton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Derrick Henry",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tez Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen McMillan",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bauer Sharp",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ko Kieft",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Payne Durham",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sean Tucker",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kameron Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ted Hurst III",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elijah Sarratt",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ja'Kobi Lane",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rasheen Ali",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Cuevas",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Devontez Walker",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adam Randall",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nick Vannett",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Gage Larvadain",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Williams",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "rec_yds",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "receptions",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emeka Egbuka",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ted Hurst III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cade Otton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mark Andrews",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Kobi Lane",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "receptions_q4",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Cuevas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Devontez Walker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bucky Irving",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Derrick Henry",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justice Hill",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sean Tucker",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "TB@BAL total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jordyn Tyson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chuba Hubbard",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brycen Tremayne",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "John Metchie III",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Tyus III",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tommy Tremble",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mitchell Evans",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darren Waller",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Devaughn Vele",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Juwan Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Alvin Kamara",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jonathon Brooks",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Noah Fant",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Trevor Etienne",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cedric Tillman",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chuba Hubbard",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jordyn Tyson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Devaughn Vele",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Noah Fant",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bryce Lance",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Oscar Delp",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Alvin Kamara",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Juwan Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darren Waller",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mitchell Evans",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Feleipe Franks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Trevor Etienne",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tommy Tremble",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brycen Tremayne",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Tyus III",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "John Metchie III",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jonathon Brooks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cedric Tillman",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Noah Fant",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jordyn Tyson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Juwan Johnson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Devaughn Vele",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darren Waller",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tommy Tremble",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "John Metchie III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mitchell Evans",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Alvin Kamara",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chuba Hubbard",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonathon Brooks",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "NO@CAR total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Caleb Douglas",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Greg Dulcich",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Bell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Salvon Ahmed",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jahdae Walker",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kalif Raymond",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zavion Thomas",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Roschon Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam Roush",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Tolbert",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kevin Coleman Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Reagor",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Will Kacmarek",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justin Joly",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Qadir Ismail",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam Roush",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Caleb Douglas",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Bell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Greg Dulcich",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kalif Raymond",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zavion Thomas",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jahdae Walker",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Roschon Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Salvon Ahmed",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kevin Coleman Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Reagor",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Will Kacmarek",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Tolbert",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "DJ Herman",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justin Joly",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Qadir Ismail",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carlos Washington Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kalif Raymond",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Roush",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zavion Thomas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Greg Dulcich",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chris Bell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kevin Coleman Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Douglas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Salvon Ahmed",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CHI@MIA total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Gesicki",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chase Brown",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drew Sample",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rashee Rice",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kenneth Walker III",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Worthy",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emmett Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Travis Kelce",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cyrus Allen",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Noah Gray",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dohnte Meyers",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colbie Young",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mitchell Tinsley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Grandy",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Endries",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drew Sample",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Noah Gray",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Worthy",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emmett Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rashee Rice",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cyrus Allen",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jake Briningstool",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mike Gesicki",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Travis Kelce",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kenneth Walker III",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tahj Brooks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andrew Armstrong",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chase Brown",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaydn Ott",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dohnte Meyers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Endries",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Grandy",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mitchell Tinsley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "John FitzPatrick",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colbie Young",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Kelce",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rashee Rice",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Worthy",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Noah Gray",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cyrus Allen",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jack Endries",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Gesicki",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Drew Sample",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kenneth Walker III",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chase Brown",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "KC@CIN total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaylen Waddle",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Braelon Allen",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jonah Coleman",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mason Taylor",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kenyon Sadiq",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dallen Bentley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adonai Mitchell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Pat Bryant",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jeremy Ruckert",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tim Patrick",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nate Adkins",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Evan Engram",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adam Trautman",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Badie",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Davis",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Williams",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Omar Cooper Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marvin Mims Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Courtland Sutton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Troy Franklin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andrew Beck",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adam Prentice",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kene Nwangwu",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaylen Waddle",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jonah Coleman",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Braelon Allen",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kenyon Sadiq",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mason Taylor",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Davis",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tim Patrick",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adam Trautman",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Troy Franklin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Badie",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marvin Mims Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Omar Cooper Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malik McClain",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Courtland Sutton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jeremy Ruckert",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dallen Bentley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Pat Bryant",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Evan Engram",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Williams",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nate Adkins",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adonai Mitchell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Adam Prentice",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Andrew Beck",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kene Nwangwu",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Mason Taylor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kenyon Sadiq",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Waddle",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Courtland Sutton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Pat Bryant",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Evan Engram",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omar Cooper Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Adonai Mitchell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonah Coleman",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Braelon Allen",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "DEN@NYJ total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Wright",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Gunnar Helm",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Calvin Ridley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elic Ayomanor",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tony Pollard",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Daniel Bellinger",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nicholas Singleton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tay Martin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Conklin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaac TeSlaa",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "David Martin-Robinson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam LaPorta",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "DeAndre Carter",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kylen Granson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "K.J. Osborn",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dominic Lovett",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isiah Pacheco",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jacob Saylors",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam LaPorta",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elic Ayomanor",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tony Pollard",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Julius Chestnut",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaac TeSlaa",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Conklin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Calvin Ridley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Daniel Bellinger",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tay Martin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "David Martin-Robinson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nicholas Singleton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Gunnar Helm",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Wright",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "DeAndre Carter",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kylen Granson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "K.J. Osborn",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dominic Lovett",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isiah Pacheco",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jacob Saylors",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam LaPorta",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Gunnar Helm",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Daniel Bellinger",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Elic Ayomanor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Calvin Ridley",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isaac TeSlaa",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tony Pollard",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nicholas Singleton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isiah Pacheco",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "TEN@DET total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dalton Schultz",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marvin Harrison Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Woody Marks",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tank Dell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Hutchinson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Foster Moreau",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Austin Ekeler",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rachaad White",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cade Stover",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colson Yankoff",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emari Demercado",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chig Okonkwo",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ben Sinnott",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Treylon Burks",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "John Bates",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dyami Brown",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nikko Remigio",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jawhar Jordan",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Kelly",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaden Bradley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Woody Marks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marvin Harrison Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dalton Schultz",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Hutchinson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tank Dell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Foster Moreau",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colson Yankoff",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rachaad White",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ben Sinnott",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dyami Brown",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cade Stover",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emari Demercado",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chig Okonkwo",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Austin Ekeler",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Treylon Burks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "John Bates",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Robert Henry Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nikko Remigio",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jawhar Jordan",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Kelly",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaden Bradley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marvin Harrison Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dalton Schultz",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tank Dell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Hutchinson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chig Okonkwo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Treylon Burks",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dyami Brown",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Woody Marks",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jawhar Jordan",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "HOU@WAS total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonathan Taylor",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Warren",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Britain Covey",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ashton Dulin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Laquon Treadwell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Makai Lemon",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darius Cooper",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Johnny Mundt",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Quez Watkins",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elijah Moore",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Pharaoh Brown",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drew Ogletree",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Grant Calcaterra",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Deion Burks",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Will Shipley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Gould",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Davon Booth",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tank Bigsby",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Warren",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jonathan Taylor",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Deion Burks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Laquon Treadwell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ashton Dulin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Quez Watkins",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Pharaoh Brown",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Drew Ogletree",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Gould",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "DJ Giddens",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Grant Calcaterra",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Elijah Moore",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Britain Covey",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Makai Lemon",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Will Shipley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Johnny Mundt",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darius Cooper",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Davon Booth",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tank Bigsby",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Laquon Treadwell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Makai Lemon",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tyler Warren",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darius Cooper",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Deion Burks",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Gould",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ashton Dulin",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonathan Taylor",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "IND@PHI total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ashton Jeanty",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Keaton Mitchell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mike Washington Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dareke Young",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malik Benson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Quentin Johnston",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dylan Laube",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Nailor",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ian Thomas",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Derius Davis",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dont'e Thornton Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Charlie Kolar",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Connor Heyward",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tre Tucker",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "David Njoku",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Oronde Gadsden II",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaleel McLaughlin",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Bech",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "KeAndre Lambert-Smith",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tre Harris",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Michael Mayer",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carter Runyon",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Amar Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ashton Jeanty",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mike Washington Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Keaton Mitchell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Charlie Kolar",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Connor Heyward",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalen Nailor",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dylan Laube",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "KeAndre Lambert-Smith",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dont'e Thornton Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Carter Runyon",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Dareke Young",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Quentin Johnston",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tre Harris",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Oronde Gadsden II",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Derius Davis",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tre Tucker",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malik Benson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Bech",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaleel McLaughlin",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ian Thomas",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "David Njoku",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Michael Mayer",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Amar Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "David Njoku",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Quentin Johnston",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keaton Mitchell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tre Harris",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tre Tucker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Charlie Kolar",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jack Bech",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jalen Nailor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Michael Mayer",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ashton Jeanty",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Washington Jr.",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "LAC@LV total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kaelon Black",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jordan Watkins",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Juszczyk",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Luke Farrell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Demarcus Robinson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Deebo Samuel",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyren Williams",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tutu Atwell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Higbee",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colby Parkinson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Konata Mumpfield",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Smith",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brayden Willis",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Christian McCaffrey",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brandin Cooks",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Stoll",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brennan Presley",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Ronnie Rivers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyren Williams",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jordan Watkins",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kaelon Black",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyler Higbee",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Kyle Juszczyk",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brayden Willis",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Christian McCaffrey",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Colby Parkinson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Demarcus Robinson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tutu Atwell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Smith",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Luke Farrell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Konata Mumpfield",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brennan Presley",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "James Jordan",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jack Stoll",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Deebo Samuel",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brandin Cooks",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Konata Mumpfield",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tyler Higbee",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Colby Parkinson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Smith",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tutu Atwell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Deebo Samuel",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jordan Watkins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Christian McCaffrey",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyren Williams",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "LAR@SF total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eric Saubert",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tory Horton",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Velus Jones Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Gipson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malachi Fields",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "AJ Barner",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cooper Kupp",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darnell Mooney",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rashid Shaheed",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Likely",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emanuel Wilson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brady Russell",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyrone Tracy Jr.",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Theo Johnson",
+      "stat_type": "first_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Isaiah Likely",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "AJ Barner",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Thomas Fidone",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Malachi Fields",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cooper Kupp",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Darnell Mooney",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jalin Hyatt",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Velus Jones Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Xavier Gipson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tory Horton",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Nick Kallerup",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Eric Saubert",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Rashid Shaheed",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Brady Russell",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Patrick Ricard",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Chris Manhertz",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Irv Charles",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Theo Johnson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emanuel Wilson",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Tyrone Tracy Jr.",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Jameis Winston",
+      "stat_type": "anytime_td",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Malachi Fields",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isaiah Likely",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "AJ Barner",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rashid Shaheed",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cooper Kupp",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darnell Mooney",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tory Horton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "NYG@SEA total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Drake London",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Pitts",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "KC Concepcion",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Harold Fannin Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Denzel Boston",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jahan Dotson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zachariah Branch",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jerry Jeudy",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bijan Robinson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Raheim Sanders",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dylan Sampson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andy Dalton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Shedeur Sanders",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "ATL@CLE total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "rec_yds",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "receptions",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Emeka Egbuka",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ted Hurst III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cade Otton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mark Andrews",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zay Flowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Kobi Lane",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Hibner",
+      "stat_type": "receptions_q4",
+      "warn": "no-team"
+    },
+    {
+      "player_name": "Josh Cuevas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Devontez Walker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bucky Irving",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Baker Mayfield",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Derrick Henry",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justice Hill",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacoby Brissett",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sean Tucker",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "TB@BAL total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bryce Young",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Jalen Coker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tetairoa McMillan",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Noah Fant",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jordyn Tyson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Juwan Johnson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Devaughn Vele",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chris Olave",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darren Waller",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tommy Tremble",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "John Metchie III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mitchell Evans",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Alvin Kamara",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chuba Hubbard",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Etienne Jr.",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Spencer Rattler",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Audric Estime",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonathon Brooks",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "NO@CAR total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle McCord",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rome Odunze",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Luther Burden III",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kalif Raymond",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Roush",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zavion Thomas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stephen Carlson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Greg Dulcich",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chris Bell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kevin Coleman Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Douglas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyle Monangai",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Wright",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Caleb Williams",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kaytron Allen",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Salvon Ahmed",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CHI@MIA total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Travis Kelce",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rashee Rice",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ja'Marr Chase",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Josh Downs",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Worthy",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tee Higgins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Noah Gray",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cyrus Allen",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jack Endries",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Gesicki",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Andrei Iosivas",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Drew Sample",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kenneth Walker III",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chase Brown",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Patrick Mahomes",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Burrow",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Samaje Perine",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "KC@CIN total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Geno Smith",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Mason Taylor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kenyon Sadiq",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Garrett Wilson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaylen Waddle",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Courtland Sutton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Pat Bryant",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Evan Engram",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omar Cooper Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Adonai Mitchell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Breece Hall",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonah Coleman",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "RJ Harvey",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Bo Nix",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Braelon Allen",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "DEN@NYJ total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jared Goff",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Carnell Tate",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam LaPorta",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Amon-Ra St. Brown",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jameson Williams",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Gunnar Helm",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Daniel Bellinger",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Elic Ayomanor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Calvin Ridley",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isaac TeSlaa",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Restrepo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tony Pollard",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Ward",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sione Vaki",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nicholas Singleton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isiah Pacheco",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "TEN@DET total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "C.J. Stroud",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Nico Collins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marvin Harrison Jr.",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dalton Schultz",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tank Dell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Hutchinson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Stefon Diggs",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Chig Okonkwo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Treylon Burks",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Marlin Klein",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Dyami Brown",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Van Jefferson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Woody Marks",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jacory Croskey-Merritt",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jayden Daniels",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jawhar Jordan",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "HOU@WAS total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "pass_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Laquon Treadwell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Makai Lemon",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tyler Warren",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darius Cooper",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Deion Burks",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Gould",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Eli Stowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ashton Dulin",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jonathan Taylor",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Saquon Barkley",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Anthony Richardson",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Joe Milton",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "IND@PHI total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Brock Bowers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ladd McConkey",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "David Njoku",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Quentin Johnston",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keaton Mitchell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tre Harris",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tre Tucker",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Charlie Kolar",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jack Bech",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jalen Nailor",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Michael Mayer",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Ashton Jeanty",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Fernando Mendoza",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Washington Jr.",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Omarion Hampton",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Justin Herbert",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "LAC@LV total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Mike Evans",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Konata Mumpfield",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "George Kittle",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tyler Higbee",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Colby Parkinson",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Max Klare",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "CJ Daniels",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Xavier Smith",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tutu Atwell",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Keenan Allen",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Deebo Samuel",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jordan Watkins",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Christian McCaffrey",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Brock Purdy",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Blake Corum",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Kyren Williams",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Matthew Stafford",
+      "stat_type": "rush_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "LAR@SF total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "interceptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Sam Darnold",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "J.J. McCarthy",
+      "stat_type": "pass_tds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "rec_yds",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "rec_yds",
+      "warn": "rec-line-bar"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "receptions",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Malachi Fields",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Isaiah Likely",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Malik Nabers",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Jaxon Smith-Njigba",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "AJ Barner",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Rashid Shaheed",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cooper Kupp",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Darnell Mooney",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Tory Horton",
+      "stat_type": "receptions_q4",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Zach Charbonnet",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "Cam Skattebo",
+      "stat_type": "rush_att",
+      "warn": "no-model-marginal"
+    },
+    {
+      "player_name": "NYG@SEA total",
+      "stat_type": "total_q3",
+      "warn": "no-model-marginal"
+    }
+  ],
+  "off_card": [],
+  "do_not_submit": true
+}

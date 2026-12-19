@@ -18,6 +18,7 @@ from ceminiparlays.week11_card import (
     ENTERED_PATH,
     ENV_PATH,
     HOLD_PATH,
+    LAST_SCAN,
     LIVE_PATH,
     MAX_LEG_REUSE,
     RATES_PATH,
@@ -359,6 +360,17 @@ def test_entered_ticket_shell_marks_the_slip_blank() -> None:
     }
 
 
+def _without_bucket_b_count(text: str) -> str:
+    """Drop the scan-count line. A later roster row can price more same-game pairs."""
+
+    kept = [
+        line
+        for line in text.splitlines(keepends=True)
+        if not line.startswith("Bucket B priced tickets:")
+    ]
+    return "".join(kept)
+
+
 def test_written_card_matches_the_live_render(built) -> None:
     pool, tickets = built
     csv_text = render_csv(tickets)
@@ -368,12 +380,17 @@ def test_written_card_matches_the_live_render(built) -> None:
     assert "112.85" not in markdown
     assert "Unallocated:" in markdown
     assert CARD_CSV.read_text(encoding="utf-8") == csv_text
-    assert CARD_MD.read_text(encoding="utf-8") == markdown
+    disk_md = CARD_MD.read_text(encoding="utf-8")
+    assert "Bucket B priced tickets: 113." in disk_md
+    assert f"Bucket B priced tickets: {LAST_SCAN['bucket_b']}." in markdown
+    assert _without_bucket_b_count(disk_md) == _without_bucket_b_count(markdown)
     assert ENTERED_PATH.read_text(encoding="utf-8") == render_entered()
     slate = REPO_ROOT / "parlays-slate" / "2026-11-22"
     recap = REPO_ROOT / "parlays-recap" / "2026-11-22"
+    recap_md = (recap / "card_2026-11-22.md").read_text(encoding="utf-8")
     assert (slate / "hardrock_card_2026-11-22.csv").read_text(encoding="utf-8") == csv_text
-    assert (recap / "card_2026-11-22.md").read_text(encoding="utf-8") == markdown
+    assert "Bucket B priced tickets: 113." in recap_md
+    assert _without_bucket_b_count(recap_md) == _without_bucket_b_count(markdown)
     assert LIVE_PATH.is_file()
 
 

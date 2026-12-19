@@ -18,10 +18,20 @@ from ceminiparlays.correlation import (
 )
 from ceminiparlays.delta_rho import perturb_matrix
 from ceminiparlays.environment import Environment, env_for
-from ceminiparlays.fair import FairResult, p_over_line, side_probability
+from ceminiparlays.fair import (
+    FairResult,
+    p_over_line,
+    resolve_family,
+    side_probability,
+)
 from ceminiparlays.io import DistRow, LineRow, is_flagged, is_scratched
 from ceminiparlays.kelly import slip_kelly
-from ceminiparlays.markets import is_first_td, is_td_market, is_two_plus_td
+from ceminiparlays.markets import (
+    is_banned_quarter_prop,
+    is_first_td,
+    is_td_market,
+    is_two_plus_td,
+)
 from ceminiparlays.odds import (
     DevigMethod,
     american_to_decimal,
@@ -57,11 +67,13 @@ EXCLUDED_WARNS = {
     "book-line-mismatch",
     "bad-odds",
     "wrong-team",
+    "banned-quarter",
     "rec-line-bar",
     "no-model-marginal",
     "bad-distribution",
     "already-kicked",
     "stale-line",
+    "STALE_ROLE_MISMATCH",
 }
 #: Scratch is expected (a listed player is out); every other exclusion is a
 #: data problem and aborts the default strict rank.
@@ -70,6 +82,22 @@ COMBO_BUDGET = 20_000
 #: TD props and prediction contracts have no yard line. A blank line is legal
 #: for those and shown as this dummy.
 NO_LINE_DUMMY = 0.5
+
+#: A small-sample marginal is blended toward the de-vigged book as if the
+#: book had this many games of weight. The play-by-play medians are sparse and
+#: zero-heavy, so the prior is strong: calibrated edges land in a realistic
+#: single-digit to low-double-digit band instead of +50%.
+PRIOR_STRENGTH_GAMES = 36.0
+#: A standard prop model probability stays strictly inside this band.
+MODEL_PROB_FLOOR = 0.02
+MODEL_PROB_CEIL = 0.92
+#: A calibrated gap larger than this is a role mismatch, not an edge.
+STALE_PROB_GAP = 0.25
+#: A posted line farther than this many historical medians is a role mismatch.
+STALE_LINE_RATIO = 2.5
+#: The game count below which a far line is treated as stale-role evidence.
+STALE_SMALL_SAMPLE_GAMES = 12
+STALE_ROLE_WARN = "STALE_ROLE_MISMATCH"
 
 
 @dataclass
@@ -153,19 +181,58 @@ def _side_probability_of(p_over: float, p_under: float, side: str) -> float:
 
 
 def _distribution_prob(line: LineRow, dist: DistRow) -> FairResult:
-    family = dist.family or None
     # ``two_plus_td`` is a count market: a typed count projection prices it with
     # Poisson. A normal family (typed or defaulted) is never invented for it.
     if is_two_plus_td(line.stat_type):
         family = "poisson"
-    elif family not in {"lognormal", "normal", "poisson"}:
-        family = None
+    else:
+        family = resolve_family(line.stat_type, dist.family, dist.median)
     return p_over_line(
         line=line.line,
         median=dist.median,
         sigma=dist.sigma,
         family=family,
         stat_type=line.stat_type,
+    )
+
+
+def calibrated_probability(
+    model_p: float, market_p: float | None, games: int
+) -> float:
+    """Shrink a small-sample marginal toward the book, then cap it.
+
+    ``p = (n * p_model + k * p_market) / (n + k)`` with ``k`` prior games.
+    The result stays inside ``(0.02, 0.92)`` so a plus-half probability point
+    edge ranks above a saturated one.
+    """
+
+    p = float(model_p)
+    if market_p is not None and games > 0:
+        prior = PRIOR_STRENGTH_GAMES
+        p = (games * p + prior * float(market_p)) / (games + prior)
+    return min(max(p, MODEL_PROB_FLOOR), MODEL_PROB_CEIL)
+
+
+def _side_market_probability(line: LineRow, method: DevigMethod) -> float | None:
+    if line.book_over is None or line.book_under is None:
+        return None
+    result = devig_two_way(line.book_over, line.book_under, method=method)
+    if line.side in MORE_SIDES:
+        return float(result.p_over)
+    if line.side in LESS_SIDES:
+        return float(result.p_under)
+    raise ValueError(f"unknown side: {line.side}")
+
+
+def _calibrated_side_probability(
+    line: LineRow,
+    dist: DistRow,
+    fair: FairResult,
+    method: DevigMethod,
+) -> float:
+    market = _side_market_probability(line, method)
+    return calibrated_probability(
+        side_probability(fair, line.side), market, dist.games
     )
 
 
@@ -265,7 +332,8 @@ def fair_for_line(
         )
     if dist is not None:
         fair = _distribution_prob(line, dist)
-        return side_probability(fair, line.side), "distribution", fair
+        probability = _calibrated_side_probability(line, dist, fair, method)
+        return probability, "distribution", fair
     if line.ref_p is not None:
         return _checked_probability(line.ref_p, "ref_p"), "ref_p", None
     for step in _MARKET_STEPS:
@@ -281,6 +349,7 @@ def fair_for_line(
 def model_prob_for_line(
     line: LineRow,
     dist: DistRow | None,
+    method: DevigMethod = "power",
 ) -> tuple[float | None, str]:
     """Model P for the edge gate. Typed ``fair_p`` first, else the projection.
 
@@ -288,8 +357,9 @@ def model_prob_for_line(
     prefers the de-vigged book. When book odds exist, ``fair_for_line`` returns
     the market implied as ``fair_p``, so ``fair_p - implied`` is zero by
     construction. The edge needs the model, and the model comes from the typed
-    ``fair_p`` or the projected distribution. A leg with neither has no model P
-    and cannot show an edge.
+    ``fair_p`` or the projected distribution, shrunk toward the de-vigged book
+    when the sample is small. A leg with neither has no model P and cannot show
+    an edge.
     """
 
     if line.fair_p is not None:
@@ -297,19 +367,9 @@ def model_prob_for_line(
             raise ValueError(f"fair_p must be between 0 and 1, got {line.fair_p}")
         return line.fair_p, "fair_p"
     if dist is not None:
-        family = dist.family or None
-        if is_two_plus_td(line.stat_type):
-            family = "poisson"
-        elif family not in {"lognormal", "normal", "poisson"}:
-            family = None
-        fair = p_over_line(
-            line=line.line,
-            median=dist.median,
-            sigma=dist.sigma,
-            family=family,
-            stat_type=line.stat_type,
-        )
-        return side_probability(fair, line.side), "distribution"
+        fair = _distribution_prob(line, dist)
+        probability = _calibrated_side_probability(line, dist, fair, method)
+        return probability, "distribution"
     return None, ""
 
 
@@ -465,6 +525,8 @@ def _rejection_reason(
 ) -> str | None:
     """The first rule that keeps a line off the card, in reporting order."""
 
+    if is_banned_quarter_prop(line.stat_type):
+        return "banned-quarter"
     if is_scratched(line.injury_status):
         return "scratch"
     reason = _time_reason(line, reference_now, max_age)
@@ -519,7 +581,7 @@ def _model_inputs(
     line: LineRow, dist: DistRow | None, method: DevigMethod
 ) -> tuple[float | None, str, float | None, str | None]:
     try:
-        model_p, edge_source = model_prob_for_line(line, dist)
+        model_p, edge_source = model_prob_for_line(line, dist, method)
     except KeyError:
         model_p, edge_source = None, ""
     except ValueError:
@@ -566,6 +628,37 @@ def _build_leg(
     )
 
 
+def stale_role_reason(
+    line: LineRow,
+    dist: DistRow,
+    model_p: float,
+    market_p: float,
+) -> str | None:
+    """Why this leg's line and model are a role mismatch, or ``None``.
+
+    Two independent signs: the posted line is far above a small-sample median
+    (a promoted backup or a player whose role changed), or the calibrated
+    model still claims a gap no real NFL prop carries.
+    """
+
+    if is_td_market(line.stat_type) or dist.games <= 0:
+        # No sample size means no role evidence. Manual distributions keep the
+        # older behavior; the cached Week 14 rows always carry a game count.
+        return None
+    value = float(line.line)
+    if math.isfinite(value) and dist.median > 0.0 and dist.games <= STALE_SMALL_SAMPLE_GAMES:
+        if value > STALE_LINE_RATIO * dist.median:
+            return "line-vs-median"
+        # The inverse case: a demoted player whose market line collapsed far
+        # below his historical role. The model then prices a near certain over
+        # on a role the book has already left.
+        if dist.median > STALE_LINE_RATIO * value:
+            return "median-vs-line"
+    if abs(model_p - market_p) > STALE_PROB_GAP:
+        return "model-vs-market"
+    return None
+
+
 def _price_leg(
     line: LineRow,
     dist: DistRow | None,
@@ -595,6 +688,13 @@ def _price_leg(
     fair_p, model_p, family = _apply_weather(
         line, fair_p, model_p, family, environment, source
     )
+    if (
+        dist is not None
+        and model_p is not None
+        and market_implied is not None
+        and stale_role_reason(line, dist, float(model_p), float(market_implied))
+    ):
+        return None, STALE_ROLE_WARN
     return (
         _build_leg(
             line,

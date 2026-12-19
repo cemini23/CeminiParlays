@@ -543,6 +543,26 @@ def require_complete_env_odds(environment: Environment) -> None:
     )
 
 
+def write_env_status(path: Path, environment: Environment, slate_date: str) -> None:
+    """Write the pre-lock status file. ``blank`` lists any null spread or ITT."""
+
+    rows = team_env_rows(environment)
+    games = {
+        tuple(sorted((row.team, row.opponent)))
+        for row in rows
+        if row.team and row.opponent
+    }
+    payload = {
+        "slate_date": slate_date,
+        "complete": not incomplete_env_labels(environment),
+        "games": len(games),
+        "blank": incomplete_env_labels(environment),
+    }
+    resolved = Path(path)
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    resolved.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
 def write_environment(path: Path, environment: Environment) -> None:
     """Write team rows. Roof, wind, precip, and first_td stay on the row."""
 

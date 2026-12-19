@@ -1,0 +1,17 @@
+ticket_id,tier,leg_num,game_id,kick_et,player_name,gsis_id,team,opp,market,side,line,book_american_odds,model_prob,tax_adj_ev,ticket_stake_usd,t90_flag,boost_pct,displayed_boosted_payout,off_card,leg_statuses,leg_model_prob,ticket_status_override,cashout_amount_usd,paper,displayed_odds,implied_prob,leg_status,actual,prop_edge,p_joint,ticket_ev
+core-001,core,1,LAR@SF,4:25 PM ET,Kyren Williams,,LAR,SF,rush_yds,more,22.5,-120,0.624169,0.144310,3.50,,,,false,,0.624169,,,false,-120,0.545455,PENDING,,0.112965,0.624169,0.144310
+core-002,core,1,LAC@LV,4:05 PM ET,Ashton Jeanty,,LV,LAC,rec_yds,more,25.5,-120,0.614791,0.127116,3.50,,,,false,,0.614791,,,false,-120,0.545455,PENDING,,0.103587,0.293157,0.289891
+core-002,core,2,CHI@MIA,1:00 PM ET,Chris Bell,,MIA,CHI,receptions,less,1.5,140,0.476840,0.144417,3.50,,,,false,,0.476840,,,false,140,0.416667,PENDING,,0.100544,0.293157,0.289891
+core-003,core,1,TEN@DET,1:00 PM ET,Sione Vaki,,DET,TEN,receptions,less,2.5,115,0.531812,0.143396,3.50,,,,false,,0.531812,,,false,115,0.465116,PENDING,,0.096972,0.313303,0.259341
+core-003,core,2,NYG@SEA,4:25 PM ET,Darnell Mooney,,NYG,SEA,rec_yds,less,15.5,-115,0.589123,0.101404,3.50,,,,false,,0.589123,,,false,-115,0.534884,PENDING,,0.089123,0.313303,0.259341
+core-004,core,1,LAR@SF,4:25 PM ET,Konata Mumpfield,,LAR,SF,receptions,less,3.5,-110,0.575000,0.097728,3.50,,,,false,,0.575000,,,false,-110,0.523810,PENDING,,0.086204,0.195965,0.307638
+core-004,core,2,TEN@DET,1:00 PM ET,Sione Vaki,,DET,TEN,rec_yds,less,21.5,-115,0.584234,0.092264,3.50,,,,false,,0.584234,,,false,-115,0.534884,PENDING,,0.084234,0.195965,0.307638
+core-004,core,3,NO@CAR,1:00 PM ET,Juwan Johnson,,NO,CAR,rec_yds,more,14.5,-115,0.583344,0.090599,3.50,,,,false,,0.583344,,,false,-115,0.534884,PENDING,,0.083344,0.195965,0.307638
+lotto-1,lotto,1,CHI@MIA,1:00 PM ET,Kyle Monangai,,CHI,MIA,anytime_td,more,,-230,0.381180,-0.453090,1.50,,,,false,,0.381180,,,false,-230,0.696970,PENDING,,-0.315790,0.011587,-0.938919
+lotto-1,lotto,2,NO@CAR,1:00 PM ET,Chuba Hubbard,,CAR,NO,anytime_td,more,,-210,0.335088,-0.505346,1.50,,,,false,,0.335088,,,false,-210,0.677419,PENDING,,-0.342331,0.011587,-0.938919
+lotto-1,lotto,3,ATL@CLE,1:00 PM ET,Bijan Robinson,,ATL,CLE,anytime_td,more,,-155,0.307096,-0.494778,1.50,,,,false,,0.307096,,,false,-155,0.607843,PENDING,,-0.300747,0.011587,-0.938919
+lotto-1,lotto,4,KC@CIN,1:00 PM ET,Kenneth Walker III,,KC,CIN,anytime_td,more,,-195,0.295406,-0.553104,1.50,,,,false,,0.295406,,,false,-195,0.661017,PENDING,,-0.365611,0.011587,-0.938919
+lotto-2,lotto,1,LAR@SF,4:25 PM ET,Kyren Williams,,LAR,SF,rush_yds,more,22.5,-120,0.624169,0.144310,2.00,,,,false,,0.624169,,,false,-120,0.545455,PENDING,,0.112965,0.097311,0.687692
+lotto-2,lotto,2,LAC@LV,4:05 PM ET,Ashton Jeanty,,LV,LAC,rec_yds,more,25.5,-120,0.614791,0.127116,2.00,,,,false,,0.614791,,,false,-120,0.545455,PENDING,,0.103587,0.097311,0.687692
+lotto-2,lotto,3,CHI@MIA,1:00 PM ET,Chris Bell,,MIA,CHI,receptions,less,1.5,140,0.476840,0.144417,2.00,,,,false,,0.476840,,,false,140,0.416667,PENDING,,0.100544,0.097311,0.687692
+lotto-2,lotto,4,TEN@DET,1:00 PM ET,Sione Vaki,,DET,TEN,receptions,less,2.5,115,0.531812,0.143396,2.00,,,,false,,0.531812,,,false,115,0.465116,PENDING,,0.096972,0.097311,0.687692

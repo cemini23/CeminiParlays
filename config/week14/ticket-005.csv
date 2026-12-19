@@ -1,0 +1,5 @@
+ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
+lotto-1,2026-12-13,hardrock,Kyle Monangai,kyle_monangai,CHI,MIA,anytime_td,,more,,,-230,,,,0.381180,
+lotto-1,2026-12-13,hardrock,Chuba Hubbard,chuba_hubbard,CAR,NO,anytime_td,,more,,,-210,,,,0.335088,
+lotto-1,2026-12-13,hardrock,Bijan Robinson,bijan_robinson,ATL,CLE,anytime_td,,more,,,-155,,,,0.307096,
+lotto-1,2026-12-13,hardrock,Kenneth Walker III,kenneth_walker,KC,CIN,anytime_td,,more,,,-195,,,,0.295406,

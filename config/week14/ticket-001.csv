@@ -1,0 +1,2 @@
+ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
+core-001,2026-12-13,hardrock,Kyren Williams,kyren_williams,LAR,SF,rush_yds,22.5,more,,,-120,,,,0.624169,

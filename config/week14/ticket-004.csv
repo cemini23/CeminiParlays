@@ -1,0 +1,4 @@
+ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
+core-004,2026-12-13,hardrock,Konata Mumpfield,konata_mumpfield,LAR,SF,receptions,3.5,less,,,-110,,,,0.575000,
+core-004,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,rec_yds,21.5,less,,,-115,,,,0.584234,
+core-004,2026-12-13,hardrock,Juwan Johnson,juwan_johnson,NO,CAR,rec_yds,14.5,more,,,-115,,,,0.583344,

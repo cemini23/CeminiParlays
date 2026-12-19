@@ -50,7 +50,13 @@ def _inputs(**kwargs: object) -> CheckdownInputs:
     return CheckdownInputs(**base)  # type: ignore[arg-type]
 
 
-def _leg(player: str, side: str, team: str = "NYJ", opp: str = "BUF") -> EvaluatedLeg:
+def _leg(
+    player: str,
+    side: str,
+    team: str = "NYJ",
+    opp: str = "BUF",
+    stat: str = "receptions_q4",
+) -> EvaluatedLeg:
     line = LineRow(
         slate_id="s",
         platform="hardrock",
@@ -58,7 +64,7 @@ def _leg(player: str, side: str, team: str = "NYJ", opp: str = "BUF") -> Evaluat
         player_key=player.lower().replace(" ", "_"),
         team=team,
         opponent=opp,
-        stat_type="receptions_q4",
+        stat_type=stat,
         line=0.5,
         side=side,
         line_type="standard",
@@ -161,8 +167,9 @@ def test_compose_pool_counts_a_direction_drop() -> None:
         drops=drops,
     )
     assert tickets == []
-    assert drops.q4_direction == 1
-    assert "q4_direction=1" in drops.format()
+    # The quarter ban removes the leg before the direction counter runs.
+    assert drops.q4_direction == 0
+    assert "q4_direction=0" in drops.format()
 
 
 class _CapLine:
@@ -198,12 +205,14 @@ def test_one_quarter_market_stays_at_or_under_forty_percent() -> None:
 
 def test_a_five_leg_ticket_is_banned() -> None:
     assert MAX_LEGS == 4
-    pool = [_leg(f"Rush {index}", "over", team=team, opp=opp) for index, (team, opp) in enumerate(
-        [("KC", "BUF"), ("DAL", "PHI"), ("SF", "SEA"), ("NYJ", "BUF"), ("CIN", "CLE")]
-    )]
+    pairs = [("KC", "BUF"), ("DAL", "PHI"), ("SF", "SEA"), ("NYJ", "BUF"), ("CIN", "CLE")]
+    legal = [
+        _leg(f"Rush {index}", "over", team=team, opp=opp, stat="rush_yds")
+        for index, (team, opp) in enumerate(pairs)
+    ]
     with pytest.raises(ValueError, match="at most 4 legs"):
         compose_tickets(
-            pool,
+            legal,
             n_tickets=1,
             sizes=[5],
             min_odds=None,
@@ -211,3 +220,19 @@ def test_a_five_leg_ticket_is_banned() -> None:
             markets=None,
             environment=None,
         )
+    banned = [
+        _leg(f"Q4 {index}", "over", team=team, opp=opp)
+        for index, (team, opp) in enumerate(pairs)
+    ]
+    assert (
+        compose_tickets(
+            banned,
+            n_tickets=1,
+            sizes=[5],
+            min_odds=None,
+            max_odds=None,
+            markets=None,
+            environment=None,
+        )
+        == []
+    )

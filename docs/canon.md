@@ -125,3 +125,9 @@ The 2026 week-6 slate is unplayed. Model EV is not realized EV. The live Brier c
 `ceminiparlays slip-screen` reads a slip the operator pasted into a local file. It returns leg count, market labels, a same-game or same-player flag, and the implied probability of the verbatim parlay price. A risk band is printed only on the same line as its measured exact-match rate from the 200-slip sample. Until that file exists, the band is withheld and the local model stays unwired.
 
 The screen describes a slip. The operator decides. Nothing in this system acts. No output path connects to a bet-submission surface. A request for a gate that blocks or permits placement is outside this command. The Jev gate remains the marker on a composed card. The slip screen does not mark, size, or submit.
+
+## C26. Quarter props stay out of the card
+
+C24 records the 2026-10-17 research result. It does not authorize a coin-flip quarter prop on a card. `pass_yds_q4`, `receptions_q1` through `receptions_q4`, `rec_yds_q3`, `rec_yds_q4`, `rush_yds_q4`, `total_q3`, and any token that matches `quarter`, `1Q`–`4Q`, or `q1`–`q4` are banned.
+
+The ban runs in ingestion, candidate generation, model scoring, and ticket composition. `--allow-q4-receptions`, `--allow-live-quarter`, `--paper`, and `--allow-bench-blowout` do not restore a banned prop. A settled ledger may still grade a quarter leg that was already bet. That grade is not a new card.

@@ -1,0 +1,3 @@
+ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
+core-002,2026-12-13,hardrock,Ashton Jeanty,ashton_jeanty,LV,LAC,rec_yds,25.5,more,,,-120,,,,0.614791,
+core-002,2026-12-13,hardrock,Chris Bell,chris_bell,MIA,CHI,receptions,1.5,less,,,140,,,,0.476840,

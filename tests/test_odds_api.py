@@ -11,15 +11,20 @@ from ceminiparlays.odds_api import (
     MARKET_TO_STAT,
     TEAM_NAMES,
     bookmakers_for_platforms,
+    daytime_nfl_events,
     et_slate_window,
     event_odds_url,
     events_url,
     get_json,
+    markets_for_budget,
     parse_books,
+    public_event_odds_url,
+    pull_hardrock_daytime,
     redact_url,
     regions_for_platforms,
     resolve_api_key,
     select_bookmakers,
+    select_scored_markets,
     team_code,
     utc_day_window,
 )
@@ -179,6 +184,149 @@ def test_underdog_and_pinnacle_are_fetchable() -> None:
     assert BOOKMAKER_TO_PLATFORM["pinnacle"] == "pinnacle"
     assert "underdog" in FETCH_BOOKS
     assert "pinnacle" in FETCH_BOOKS
+
+
+def test_daytime_filter_drops_night_pairs() -> None:
+    events = [
+        {
+            "id": "day",
+            "away_team": "KC",
+            "home_team": "CIN",
+            "commence_time": "2026-12-13T18:00:00Z",
+        },
+        {
+            "id": "late",
+            "away_team": "NYG",
+            "home_team": "SEA",
+            "commence_time": "2026-12-13T21:25:00Z",
+        },
+        {
+            "id": "snf",
+            "away_team": "BUF",
+            "home_team": "GB",
+            "commence_time": "2026-12-13T18:05:00Z",
+        },
+        {
+            "id": "mnf",
+            "away_team": "PIT",
+            "home_team": "JAX",
+            "commence_time": "2026-12-15T01:15:00Z",
+        },
+    ]
+    kept = daytime_nfl_events(events, date(2026, 12, 13))
+    assert [event["id"] for event in kept] == ["day", "late"]
+
+
+def test_scored_markets_skip_featured_and_missing_quarters() -> None:
+    requested, skipped = select_scored_markets(
+        ["h2h", "player_pass_yds", "player_receptions_q4", "spreads"]
+    )
+    assert requested == ["player_pass_yds"]
+    assert skipped == ["player_receptions_q4", "totals_q3"]
+    assert markets_for_budget(requested, 2, 2) == ["player_pass_yds"]
+
+
+def test_public_odds_url_has_no_key_and_no_regions() -> None:
+    url = public_event_odds_url(
+        "americanfootball_nfl",
+        "evt-1",
+        markets="player_pass_yds",
+        bookmakers="hardrockbet_fl,hardrockbet",
+    )
+    assert "apiKey" not in url
+    assert "regions=" not in url
+    assert "oddsFormat=american" in url
+
+
+def test_pull_hardrock_daytime_uses_the_header_and_catalog() -> None:
+    secret = "unit-test-odds-key"
+    calls: list[str] = []
+
+    class Opener:
+        def open(self, request, timeout=None):
+            assert "apiKey" not in request.full_url
+            assert request.get_header("X-api-key") == secret
+            calls.append(request.full_url)
+            if "/markets?" in request.full_url:
+                body = {
+                    "bookmakers": [
+                        {
+                            "key": "hardrockbet_fl",
+                            "markets": [
+                                {"key": "player_pass_yds"},
+                                {"key": "h2h"},
+                                {"key": "player_receptions_q4"},
+                            ],
+                        },
+                        {"key": "hardrockbet", "markets": [{"key": "player_rush_yds"}]},
+                    ]
+                }
+                headers = {
+                    "x-requests-remaining": "40",
+                    "x-requests-used": "2",
+                    "x-requests-last": "1",
+                }
+            elif "/odds?" in request.full_url:
+                body = {
+                    "id": "priced",
+                    "home_team": "Cincinnati Bengals",
+                    "away_team": "Kansas City Chiefs",
+                    "bookmakers": [
+                        {
+                            "key": "hardrockbet_fl",
+                            "markets": [
+                                {
+                                    "key": "player_pass_yds",
+                                    "outcomes": [
+                                        {
+                                            "name": "Over",
+                                            "description": "Patrick Mahomes",
+                                            "price": -110,
+                                            "point": 267.5,
+                                        }
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                }
+                headers = {
+                    "x-requests-remaining": "38",
+                    "x-requests-used": "4",
+                    "x-requests-last": "1",
+                }
+            else:
+                body = [
+                    {
+                        "id": "day",
+                        "away_team": "KC",
+                        "home_team": "CIN",
+                        "commence_time": "2026-12-13T18:00:00Z",
+                    },
+                    {
+                        "id": "snf",
+                        "away_team": "BUF",
+                        "home_team": "GB",
+                        "commence_time": "2026-12-14T01:20:00Z",
+                    },
+                ]
+                headers = {
+                    "x-requests-remaining": "41",
+                    "x-requests-used": "1",
+                    "x-requests-last": "0",
+                }
+            return _FakeResponse(body, headers)
+
+    payload = pull_hardrock_daytime(date(2026, 12, 13), secret, opener=Opener())
+    assert secret not in json.dumps(payload)
+    assert [event["id"] for event in payload["events"]] == ["day"]
+    assert payload["markets_requested"] == ["player_pass_yds"]
+    assert payload["markets_returned"] == ["player_pass_yds"]
+    assert "player_receptions_q4" in payload["markets_skipped"]
+    assert "totals_q3" in payload["markets_skipped"]
+    assert payload["credits"]["x-requests-remaining"] == "38"
+    assert sum("/odds?" in url for url in calls) == 1
+    assert sum("/markets?" in url for url in calls) == 1
 
 
 def test_parse_books_accepts_underdog_pinnacle_and_ud_alias() -> None:

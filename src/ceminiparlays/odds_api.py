@@ -17,6 +17,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
+from ceminiparlays.markets import is_banned_quarter_prop
 from ceminiparlays.payouts import normalize_platform
 from ceminiparlays.resources import read_config_text
 from ceminiparlays.roster import normalize_team
@@ -56,7 +57,25 @@ FETCH_BOOKS = ("hardrock", "fanduel", "draftkings", "betmgm", "pinnacle", "betri
 #: The Odds API region each non-default book needs, added only when requested so
 #: default fetches stay on us,us2 and do not spend extra region credits.
 PLATFORM_REGIONS = {"underdog": "us_dfs", "pinnacle": "eu"}
-CREDIT_HEADERS = ("x-requests-remaining", "x-requests-used")
+CREDIT_HEADERS = ("x-requests-remaining", "x-requests-used", "x-requests-last")
+HARDROCK_BOOKS = "hardrockbet_fl,hardrockbet"
+NIGHT_MATCHUPS = frozenset({("BUF", "GB"), ("PIT", "JAX")})
+FEATURED_MARKETS = frozenset({"h2h", "spreads", "totals"})
+SCORED_MARKET_ORDER = (
+    "player_pass_yds",
+    "player_rush_yds",
+    "player_reception_yds",
+    "player_receptions",
+    "player_pass_tds",
+    "player_rush_attempts",
+    "player_pass_interceptions",
+    "player_anytime_td",
+    "player_1st_td",
+    "player_receptions_q4",
+    "totals_q3",
+)
+QUARTER_MARKET_KEYS = ("player_receptions_q4", "totals_q3")
+CORE_PROP_MARKETS = tuple(key for key in SCORED_MARKET_ORDER if key not in QUARTER_MARKET_KEYS)
 
 
 def _load_team_names() -> dict[str, str]:
@@ -227,12 +246,17 @@ def get_json(
     opener: Any | None = None,
     timeout: int = DEFAULT_TIMEOUT,
     sleeper: Any | None = None,
+    headers: dict[str, str] | None = None,
     _retried: bool = False,
 ) -> tuple[object, dict[str, str]]:
-    """GET JSON via stdlib urllib. Returns payload plus credit headers."""
+    """GET JSON via stdlib urllib. Returns payload plus credit headers.
+
+    ``headers`` carries ``x-api-key`` for new calls so the key is not in the
+    URL. This function does not print the URL or the headers.
+    """
 
     handle = opener or urllib.request.build_opener()
-    request = urllib.request.Request(url)
+    request = urllib.request.Request(url, headers=headers or {})
     try:
         with handle.open(request, timeout=timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
@@ -246,6 +270,7 @@ def get_json(
                 opener=opener,
                 timeout=timeout,
                 sleeper=sleeper,
+                headers=headers,
                 _retried=True,
             )
         raise ValueError(f"Odds API HTTP {exc.code}") from exc
@@ -296,3 +321,299 @@ def pull_event_odds(
         if isinstance(payload, dict):
             out.append(payload)
     return out, headers
+
+
+def _api_headers(api_key: str) -> dict[str, str]:
+    return {"x-api-key": api_key}
+
+
+def public_events_url(sport_key: str, commence_from: str, commence_to: str) -> str:
+    """Events URL with no API key. The caller sends the key in a header."""
+
+    query = urlencode(
+        {
+            "commenceTimeFrom": commence_from,
+            "commenceTimeTo": commence_to,
+            "dateFormat": "iso",
+        }
+    )
+    return f"{API_HOST}/v4/sports/{sport_key}/events?{query}"
+
+
+def markets_catalog_url(sport_key: str, event_id: str, bookmakers: str) -> str:
+    """One-credit market catalog. No regions, so two books count as one group."""
+
+    query = urlencode(
+        {
+            "bookmakers": bookmakers,
+            "dateFormat": "iso",
+        }
+    )
+    return f"{API_HOST}/v4/sports/{sport_key}/events/{event_id}/markets?{query}"
+
+
+def public_event_odds_url(
+    sport_key: str,
+    event_id: str,
+    *,
+    markets: str,
+    bookmakers: str,
+) -> str:
+    """Event odds with no regions and no API key in the query."""
+
+    query = urlencode(
+        {
+            "bookmakers": bookmakers,
+            "markets": markets,
+            "oddsFormat": "american",
+            "dateFormat": "iso",
+        }
+    )
+    return f"{API_HOST}/v4/sports/{sport_key}/events/{event_id}/odds?{query}"
+
+
+def _kickoff_et(event: dict[str, Any]) -> datetime | None:
+    text = str(event.get("commence_time") or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(ZoneInfo("America/New_York"))
+
+
+def _event_pair(event: dict[str, Any]) -> tuple[str, str]:
+    return team_code(str(event.get("away_team") or "")), team_code(str(event.get("home_team") or ""))
+
+
+def is_sunday_daytime(
+    event: dict[str, Any],
+    slate: date,
+    *,
+    cutoff_hour: int = 19,
+) -> bool:
+    """True for a kickoff on ``slate`` before the cutoff, excluding night pairs."""
+
+    kickoff = _kickoff_et(event)
+    if kickoff is None or kickoff.date() != slate or kickoff.hour >= cutoff_hour:
+        return False
+    return _event_pair(event) not in NIGHT_MATCHUPS
+
+
+def daytime_nfl_events(
+    events: list[object],
+    slate: date,
+    *,
+    cutoff_hour: int = 19,
+) -> list[dict[str, Any]]:
+    """Keep Sunday daytime games. Sunday night and Monday night pairs drop."""
+
+    kept: list[dict[str, Any]] = []
+    for event in events:
+        if isinstance(event, dict) and is_sunday_daytime(event, slate, cutoff_hour=cutoff_hour):
+            kept.append(event)
+    kept.sort(key=lambda event: str(event.get("commence_time") or ""))
+    return kept
+
+
+def catalog_market_keys(payload: object) -> list[str]:
+    """Market keys from one catalog payload. Prefer ``hardrockbet_fl`` when it has keys."""
+
+    if not isinstance(payload, dict):
+        return []
+    by_book: dict[str, list[str]] = {}
+    for book in payload.get("bookmakers") or []:
+        if not isinstance(book, dict):
+            continue
+        keys: list[str] = []
+        for market in book.get("markets") or []:
+            if isinstance(market, str) and market:
+                keys.append(market)
+            elif isinstance(market, dict) and market.get("key"):
+                keys.append(str(market["key"]))
+        by_book[str(book.get("key") or "")] = keys
+    if by_book.get("hardrockbet_fl"):
+        return by_book["hardrockbet_fl"]
+    ordered: list[str] = []
+    for book_key in ("hardrockbet",):
+        for key in by_book.get(book_key, []):
+            if key not in ordered:
+                ordered.append(key)
+    if ordered:
+        return ordered
+    for keys in by_book.values():
+        for key in keys:
+            if key not in ordered:
+                ordered.append(key)
+    return ordered
+
+
+def _is_scored_prop(market_key: str) -> bool:
+    stat = MARKET_TO_STAT.get(market_key)
+    return stat is not None and stat not in {"moneyline", "spread", "total"}
+
+
+def select_scored_markets(keys: list[str]) -> tuple[list[str], list[str]]:
+    """Scored prop keys from the catalog. Quarter keys are never requested."""
+
+    present = set(keys)
+    requested: list[str] = []
+    for key in SCORED_MARKET_ORDER:
+        if key in QUARTER_MARKET_KEYS or is_banned_quarter_prop(key):
+            continue
+        if key in present and _is_scored_prop(key):
+            requested.append(key)
+    for key in keys:
+        stat = MARKET_TO_STAT.get(key, key)
+        if key in QUARTER_MARKET_KEYS or is_banned_quarter_prop(str(stat)):
+            continue
+        if _is_scored_prop(key) and key not in requested:
+            requested.append(key)
+    skipped = list(QUARTER_MARKET_KEYS)
+    return requested, skipped
+
+
+def markets_for_budget(markets: list[str], remaining: int | None, n_events: int) -> list[str]:
+    """Keep a prefix whose worst-case cost fits the remaining credits.
+
+    One event odds call costs the number of unique markets that return, times
+    one region when ``regions`` is omitted. The worst case is every requested
+    market returning on every event.
+    """
+
+    if remaining is None or n_events <= 0:
+        return list(markets)
+    if remaining <= 0:
+        return []
+    kept: list[str] = []
+    for key in markets:
+        if n_events * (len(kept) + 1) <= remaining:
+            kept.append(key)
+    return kept
+
+
+def _remaining_credits(headers: dict[str, str]) -> int | None:
+    try:
+        return int(str(headers.get("x-requests-remaining") or ""))
+    except ValueError:
+        return None
+
+
+def markets_with_outcomes(events: list[dict[str, Any]]) -> list[str]:
+    """Hard Rock market keys that came back with at least one outcome."""
+
+    found: list[str] = []
+    for event in events:
+        books = select_bookmakers(list(event.get("bookmakers") or []))
+        for book in books:
+            if str(book.get("key") or "") not in {"hardrockbet_fl", "hardrockbet"}:
+                continue
+            for market in book.get("markets") or []:
+                if not isinstance(market, dict):
+                    continue
+                key = str(market.get("key") or "")
+                outcomes = market.get("outcomes") or []
+                if key and outcomes and key not in found:
+                    found.append(key)
+    return found
+
+
+def pull_hardrock_daytime(
+    slate: date,
+    api_key: str,
+    *,
+    opener: Any | None = None,
+    timeout: int = DEFAULT_TIMEOUT,
+    cutoff_hour: int = 19,
+    sport_key: str = "americanfootball_nfl",
+) -> dict[str, Any]:
+    """Free events, one market catalog, then scored Hard Rock odds for daytime games.
+
+    The API key is sent as ``x-api-key``. It is not put in a URL and it is not
+    copied into the returned dict. A catalog failure falls back to the core
+    prop list and skips quarter keys instead of sending a key that can 422.
+    """
+
+    if not api_key.strip():
+        raise ValueError("THE_ODDS_API_KEY is unset")
+    headers = _api_headers(api_key)
+    start, end = et_slate_window(slate)
+    events_payload, credit_headers = get_json(
+        public_events_url(sport_key, start, end),
+        opener=opener,
+        timeout=timeout,
+        headers=headers,
+    )
+    if not isinstance(events_payload, list):
+        raise ValueError("Odds API events payload is not a list")
+    daytime = daytime_nfl_events(events_payload, slate, cutoff_hour=cutoff_hour)
+    notes: list[str] = []
+    requested: list[str] = []
+    skipped: list[str] = list(QUARTER_MARKET_KEYS)
+    odds: list[dict[str, Any]] = []
+    remaining = _remaining_credits(credit_headers)
+    if not daytime:
+        notes.append("daytime_events=0")
+    elif remaining is not None and remaining < 1:
+        notes.append("credits_stop_before_catalog")
+    else:
+        catalog_id = str(daytime[0].get("id") or "")
+        try:
+            catalog_payload, credit_headers = get_json(
+                markets_catalog_url(sport_key, catalog_id, HARDROCK_BOOKS),
+                opener=opener,
+                timeout=timeout,
+                headers=headers,
+            )
+        except ValueError:
+            requested = list(CORE_PROP_MARKETS)
+            skipped = list(QUARTER_MARKET_KEYS)
+            notes.append("markets_catalog=failed; quarter markets skipped")
+        else:
+            requested, skipped = select_scored_markets(catalog_market_keys(catalog_payload))
+            if not requested:
+                notes.append("markets_catalog=no scored props")
+        remaining = _remaining_credits(credit_headers)
+        affordable = markets_for_budget(requested, remaining, len(daytime))
+        if len(affordable) < len(requested):
+            dropped = [key for key in requested if key not in affordable]
+            notes.append("markets_shrunk_for_credits=" + ",".join(dropped))
+            requested = affordable
+        if requested:
+            market_text = ",".join(requested)
+            for event in daytime:
+                event_id = str(event.get("id") or "")
+                if not event_id:
+                    continue
+                try:
+                    payload, credit_headers = get_json(
+                        public_event_odds_url(
+                            sport_key,
+                            event_id,
+                            markets=market_text,
+                            bookmakers=HARDROCK_BOOKS,
+                        ),
+                        opener=opener,
+                        timeout=timeout,
+                        headers=headers,
+                    )
+                except ValueError as exc:
+                    notes.append(f"odds_stopped:{exc}")
+                    break
+                if isinstance(payload, dict):
+                    odds.append(payload)
+    return {
+        "slate_date": slate.isoformat(),
+        "sport": sport_key,
+        "bookmakers": HARDROCK_BOOKS,
+        "events": daytime,
+        "odds": odds,
+        "markets_requested": requested,
+        "markets_skipped": skipped,
+        "markets_returned": markets_with_outcomes(odds),
+        "credits": {key: credit_headers.get(key, "") for key in CREDIT_HEADERS},
+        "notes": notes,
+    }

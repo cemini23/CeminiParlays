@@ -38,19 +38,15 @@ from ceminiparlays.odds import devig_two_way
 
 
 def test_gate_promotes_the_two_key_tokens_and_keeps_receptions_q1_out() -> None:
-    assert parse_markets(
-        "rec_yds_q3,rec_yds_q4,receptions_q4,rush_yds_q4,pass_yds_q4,interceptions,total_q3"
-    ) == [
-        "rec_yds_q3",
-        "rec_yds_q4",
-        "receptions_q4",
-        "rush_yds_q4",
-        "pass_yds_q4",
-        "interceptions",
-        "total_q3",
-    ]
-    for token in ("receptions_q1", "rec_longest", "rush_longest"):
-        with pytest.raises(ValueError):
+    assert parse_markets("interceptions") == ["interceptions"]
+    with pytest.raises(ValueError, match="BANNED_QUARTER_PROP"):
+        parse_markets(
+            "rec_yds_q3,rec_yds_q4,receptions_q4,rush_yds_q4,pass_yds_q4,interceptions,total_q3"
+        )
+    with pytest.raises(ValueError, match="BANNED_QUARTER_PROP"):
+        parse_markets("receptions_q1")
+    for token in ("rec_longest", "rush_longest"):
+        with pytest.raises(ValueError, match="unknown --markets token"):
             parse_markets(token)
 
 

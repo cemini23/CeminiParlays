@@ -52,5 +52,5 @@ def test_script_market_fails_closed_when_spread_is_blank(tmp_path: Path) -> None
 
     for stat in ("receptions_q4", "rush_yds"):
         _Line.stat_type = stat
-        with pytest.raises(ValueError, match="blank spread"):
+        with pytest.raises(ValueError, match="null spread"):
             _require_environment_fields([[_Leg()]], environment)

@@ -16,7 +16,7 @@ from itertools import combinations
 from pathlib import Path
 
 from ceminiparlays.environment import Environment, env_for
-from ceminiparlays.markets import GAME_STATS, is_first_td
+from ceminiparlays.markets import GAME_STATS, is_banned_quarter_prop, is_first_td
 from ceminiparlays.odds import american_to_decimal, american_to_implied
 from ceminiparlays.prelock import NO_EVIDENCE, prelock_record, save_prelock_snapshot
 from ceminiparlays.q4_checkdown import (
@@ -45,6 +45,9 @@ DEFAULT_MAX_LIVE_JUICE = -125
 DEFAULT_LIVE_JUICE_MARGIN = 0.0
 #: Quarter markets that stay on paper cards and off live cards.
 LIVE_QUARTER_MARKETS = frozenset({"receptions_q4", "total_q3"})
+#: Markets barred from every live card, independent of ``--live-strict``.
+#: ``--allow-q4-receptions`` or ``--paper`` is the only way back in.
+LIVE_EXCLUDED_MARKETS = frozenset({"receptions_q4"})
 #: A quarter prop may not take more than this share of card stake or unit weight.
 QUARTER_STAKE_SHARE = 0.30
 #: One quarter market (for example ``receptions_q4``) may take at most this
@@ -190,15 +193,22 @@ def shared_leg_warnings(
     return warnings
 
 
+def _composed_ticket_id(ticket: list[EvaluatedLeg], index: int) -> str:
+    typed = {leg.line.ticket_id for leg in ticket if leg.line.ticket_id}
+    return next(iter(typed)) if len(typed) == 1 else f"compose-{index:03d}"
+
+
 def prelock_records(
     tickets: list[list[EvaluatedLeg]],
     *,
     paper: bool,
+    tier: str = "",
 ) -> list[dict[str, object]]:
     """Displayed odds and model probabilities for every leg on the card."""
 
     records: list[dict[str, object]] = []
-    for ticket in tickets:
+    for index, ticket in enumerate(tickets, start=1):
+        ticket_id = _composed_ticket_id(ticket, index)
         for leg in ticket:
             odds = _side_price(leg)
             if odds is None:
@@ -213,9 +223,80 @@ def prelock_records(
                     line=leg.line.line,
                     paper=paper,
                     entity=leg.line.player_key or leg.line.player_name,
+                    tier=tier,
+                    ticket_id=ticket_id,
                 )
             )
     return records
+
+
+def exposure_report(
+    tickets: list[list[EvaluatedLeg]],
+    stake_by_index: dict[int, float | None] | None = None,
+) -> list[str]:
+    """Unique legs, ticket-leg rows, and any leg that sits on more than one ticket.
+
+    Stake is the sum of the ticket stakes that carry the leg. A missing stake
+    prints ``unset``. One ticket contributes its stake once, even when the
+    same leg is repeated inside that ticket.
+    """
+
+    rows = 0
+    seen: dict[tuple[str, str, str, str], dict[str, object]] = {}
+    for index, ticket in enumerate(tickets, start=1):
+        stake = None if stake_by_index is None else stake_by_index.get(index)
+        keys = {_leg_line_key(leg) for leg in ticket}
+        rows += len(ticket)
+        for key in keys:
+            bucket = seen.setdefault(
+                key, {"tickets": [], "stake": 0.0, "has_stake": False}
+            )
+            tickets_on = bucket["tickets"]
+            assert isinstance(tickets_on, list)
+            tickets_on.append(index)
+            if stake is not None:
+                bucket["stake"] = float(bucket["stake"]) + float(stake)
+                bucket["has_stake"] = True
+    lines = [f"EXPOSURE unique_legs={len(seen)} ticket_leg_rows={rows}"]
+    for key, bucket in seen.items():
+        indexes = bucket["tickets"]
+        assert isinstance(indexes, list)
+        if len(indexes) <= 1:
+            continue
+        entity, market, side, line = key
+        if bucket["has_stake"]:
+            stake_text = f"{float(bucket['stake']):.2f}"
+        else:
+            stake_text = "unset"
+        joined = ",".join(str(item) for item in indexes)
+        lines.append(
+            "EXPOSURE_REPEAT "
+            f"{entity} {market} {side} {line} tickets={joined} stake={stake_text}"
+        )
+    return lines
+
+
+def leg_exposure_breaches(
+    tickets: list[list[EvaluatedLeg]],
+    stake_by_index: dict[int, float | None] | None,
+    cap: float,
+) -> list[str]:
+    """Lines for a unique leg whose combined stake is above ``cap``."""
+
+    notes: list[str] = []
+    for line in exposure_report(tickets, stake_by_index):
+        if not line.startswith("EXPOSURE_REPEAT "):
+            continue
+        stake_text = line.rsplit("stake=", 1)[-1]
+        if stake_text == "unset":
+            continue
+        try:
+            stake = float(stake_text)
+        except ValueError:
+            continue
+        if stake > cap + 1e-9:
+            notes.append(f"LEG_EXPOSURE_CAP {line} max={cap:.2f}")
+    return notes
 
 
 def _is_quarter_stat(stat: str) -> bool:
@@ -312,6 +393,24 @@ def live_quarter_market(stat: str) -> bool:
     return str(stat or "").strip().lower() in LIVE_QUARTER_MARKETS
 
 
+def live_market_allowed(
+    stat: str,
+    *,
+    paper: bool,
+    allow_q4_receptions: bool = False,
+) -> bool:
+    """False when a card may not carry this market.
+
+    Quarter props are banned on paper cards and on live cards. ``paper``,
+    ``allow_q4_receptions``, and ``--allow-live-quarter`` do not restore them.
+    """
+
+    del paper, allow_q4_receptions
+    if is_banned_quarter_prop(stat):
+        return False
+    return str(stat or "").strip().lower() not in LIVE_EXCLUDED_MARKETS
+
+
 def displayed_leg_odds(leg: EvaluatedLeg) -> int | None:
     """The American price shown for this leg, or ``None`` when the cell is empty."""
 
@@ -360,16 +459,22 @@ def filter_live_card_legs(
     legs: list[EvaluatedLeg],
     *,
     allow_quarter: bool = False,
+    allow_q4_receptions: bool = False,
     max_juice: int = DEFAULT_MAX_LIVE_JUICE,
     margin: float = DEFAULT_LIVE_JUICE_MARGIN,
 ) -> tuple[list[EvaluatedLeg], list[tuple[EvaluatedLeg, str]]]:
-    """Drop live quarter markets and heavy-juice legs. Paper cards skip this."""
+    """Drop live quarter markets and heavy-juice legs. Paper cards skip this.
 
+    Quarter props stay dropped. ``allow_quarter`` and ``allow_q4_receptions``
+    do not restore them.
+    """
+
+    del allow_quarter, allow_q4_receptions
     kept: list[EvaluatedLeg] = []
     dropped: list[tuple[EvaluatedLeg, str]] = []
     for leg in legs:
-        if not allow_quarter and live_quarter_market(leg.line.stat_type):
-            dropped.append((leg, "live-quarter"))
+        if is_banned_quarter_prop(leg.line.stat_type):
+            dropped.append((leg, "banned-quarter"))
             continue
         if not live_juice_allowed(leg, max_juice=max_juice, margin=margin):
             dropped.append((leg, "live-juice"))
@@ -657,6 +762,8 @@ def _compose_pool(
     skip_games = bool(market_set) and market_set.isdisjoint(GAME_STATS)
     pool: list[EvaluatedLeg] = []
     for leg in live:
+        if is_banned_quarter_prop(leg.line.stat_type):
+            continue
         if market_set is not None and leg.line.stat_type not in market_set:
             continue
         if skip_games and leg.line.stat_type in GAME_STATS:
@@ -1249,6 +1356,14 @@ TICKET_FIELDS = [
     "fair_p",
     "injury_status",
 ]
+#: Dated pre-lock card. Per-ticket CSVs stay on ``TICKET_FIELDS``.
+PRELOCK_CARD_FIELDS = [
+    *TICKET_FIELDS,
+    "displayed_odds",
+    "model_prob",
+    "tier",
+    "paper",
+]
 
 
 def resolve_slate_date(explicit: str | None, *paths: Path | None) -> str:
@@ -1294,10 +1409,11 @@ def write_dated_card_files(
     md_path = folder / f"card_{slate_date}.md"
     rows: list[dict[str, object]] = []
     for index, ticket in enumerate(tickets, start=1):
-        typed = {leg.line.ticket_id for leg in ticket if leg.line.ticket_id}
-        ticket_id = next(iter(typed)) if len(typed) == 1 else f"compose-{index:03d}"
-        rows.extend(ticket_rows(ticket, ticket_id, platform))
-    write_csv(csv_path, rows, TICKET_FIELDS)
+        ticket_id = _composed_ticket_id(ticket, index)
+        rows.extend(
+            dated_ticket_rows(ticket, ticket_id, platform, paper=paper, tier="")
+        )
+    write_csv(csv_path, rows, PRELOCK_CARD_FIELDS)
     md_path.write_text(markdown, encoding="utf-8")
     records = prelock_records(tickets, paper=paper)
     if require_odds and any(row.get("displayed_odds") == NO_EVIDENCE for row in records):
@@ -1324,8 +1440,12 @@ def sync_card_files(files: list[Path], dest_dirs: list[Path]) -> list[Path]:
         for src in files:
             if not Path(src).is_file():
                 raise FileNotFoundError(f"card file missing for sync: {src}")
-            target = folder / Path(src).name
-            shutil.copy2(src, target)
+            source = Path(src)
+            target = folder / source.name
+            if source.resolve() == target.resolve():
+                copied.append(target)
+                continue
+            shutil.copy2(source, target)
             copied.append(target)
     return copied
 
@@ -1364,4 +1484,25 @@ def ticket_rows(
                 "injury_status": line.injury_status,
             }
         )
+    return rows
+
+
+def dated_ticket_rows(
+    legs: list[EvaluatedLeg],
+    ticket_id: str,
+    platform: str,
+    *,
+    paper: bool,
+    tier: str = "",
+) -> list[dict[str, object]]:
+    """Ticket rows plus the pre-lock price, model, tier, and paper flag."""
+
+    rows = ticket_rows(legs, ticket_id, platform)
+    for row, leg in zip(rows, legs, strict=True):
+        odds = displayed_leg_odds(leg)
+        model = leg.model_p if leg.model_p is not None else leg.fair_p
+        row["displayed_odds"] = NO_EVIDENCE if odds is None else odds
+        row["model_prob"] = NO_EVIDENCE if model is None else round(float(model), 6)
+        row["tier"] = tier
+        row["paper"] = "true" if paper else "false"
     return rows

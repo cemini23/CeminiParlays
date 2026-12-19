@@ -5,7 +5,7 @@ import csv
 import json
 import sys
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from math import isnan
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -41,12 +41,14 @@ from ceminiparlays.proppricing import (
 from ceminiparlays.compose import (
     TICKET_FIELDS,
     FilterDrops,
-    cap_live_slip_sizes,
     compose_tickets,
     concentration_warnings,
     drop_unavailable_first_td,
     estimate_multiplier,
+    exposure_report,
     filter_live_card_legs,
+    leg_exposure_breaches,
+    live_market_allowed,
     live_odds_gaps,
     multi_leg_duplicates,
     player_stat_ticket_counts,
@@ -87,9 +89,10 @@ from ceminiparlays.environment import (
     require_complete_env_odds,
     unknown_roof_warnings,
     write_compose_itt,
+    write_env_status,
     write_environment,
 )
-from ceminiparlays.prelock import save_prelock_snapshot
+from ceminiparlays.prelock import NO_EVIDENCE, save_prelock_snapshot
 from ceminiparlays.late_active import (
     apply_inactive_scratch,
     in_game_exit_warnings,
@@ -108,7 +111,14 @@ from ceminiparlays.jev_gate import (
     write_jev_gate_report,
 )
 from ceminiparlays.card_sync import default_sync_roots
-from ceminiparlays.resources import REPO_ROOT
+from ceminiparlays.resources import REPO_CONFIG, REPO_ROOT
+from ceminiparlays.slate_fetch import fetch_slate_inputs
+from ceminiparlays.slate_inputs import (
+    desk_is_present,
+    nfl_week,
+    render_step_a,
+    week_directory,
+)
 from ceminiparlays.slip_annotations import load_annotated
 from ceminiparlays.slip_logger import (
     DEFAULT_TICKET_ID,
@@ -167,14 +177,17 @@ from ceminiparlays.report import PREDICTION_BANNER, fair_card, slip_card
 from ceminiparlays.roster import (
     CONFIG_ROSTER_PATH,
     PACKAGE_ROSTER_PATH,
+    active_teams_from_csv,
     apply_active_teams,
     load_roster,
     lookup_player,
+    reconcile_roster,
     refresh_roster_files,
 )
 from ceminiparlays.slips import (
     DEFAULT_MIN_EDGE,
     EDGE_FIELDS,
+    STALE_ROLE_WARN,
     edge_failures,
     edge_status,
     evaluate_legs,
@@ -499,6 +512,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print COMPOSED_SHORTFALL and exit 0 when the ranked count is below --n-tickets.",
     )
+    rank.add_argument(
+        "--allow-short-card",
+        action="store_true",
+        help="Exit 0 when the ranked count is below --n-tickets. The shortfall line still prints.",
+    )
 
     grade = sub.add_parser("grade", help="Grade a personal ledger")
     _add_common(grade)
@@ -606,6 +624,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-fewer",
         action="store_true",
         help="Print COMPOSED_SHORTFALL and exit 0 when the ranked count is below --n-tickets.",
+    )
+    run.add_argument(
+        "--allow-short-card",
+        action="store_true",
+        help="Exit 0 when the ranked count is below --n-tickets. The shortfall line still prints.",
     )
 
     slate = sub.add_parser(
@@ -834,6 +857,15 @@ def build_parser() -> argparse.ArgumentParser:
     compose.add_argument("--lines", type=Path, required=True)
     compose.add_argument("--distributions", type=Path, default=None)
     compose.add_argument("--roster", type=Path, default=None)
+    compose.add_argument(
+        "--roster-csv",
+        type=Path,
+        default=None,
+        help=(
+            "Official 2026 roster CSV. Its team overrides a stale static club "
+            "and prints TEAM_MISMATCH. The JSON files are not rewritten."
+        ),
+    )
     compose.add_argument("--no-roster", action="store_true")
     compose.add_argument("--auto", action="store_true")
     compose.add_argument("--markets", default=None)
@@ -900,7 +932,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Fail when a slate team still has a null implied_total or spread "
-            "after the odds merge. Default true when --env-csv is set."
+            "after the odds merge. A present environment file always fails "
+            "closed. --no-require-env-odds does not keep a blank row."
         ),
     )
     compose.add_argument(
@@ -930,6 +963,15 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     compose.add_argument(
+        "--max-leg-exposure",
+        type=float,
+        default=None,
+        help=(
+            "Exit 2 before any card write when one unique leg's combined "
+            "ticket stake is above this many dollars."
+        ),
+    )
+    compose.add_argument(
         "--paper",
         action="store_true",
         help=(
@@ -942,10 +984,10 @@ def build_parser() -> argparse.ArgumentParser:
         action=argparse.BooleanOptionalAction,
         default=True,
         help=(
-            "Live cards stay at 2 legs unless --legs or --slip-size is set, "
-            "keep one ticket per leg line, and drop receptions_q4, total_q3, "
-            "and juice heavier than --max-live-juice. --no-live-strict turns "
-            "this off. --paper turns it off too."
+            "Live cards keep one ticket per leg line, drop total_q3, and drop "
+            "juice heavier than --max-live-juice. Slip size is free: the "
+            "composer picks 1-, 2-, 3-, or 4-leg tickets by EV and copula. "
+            "--no-live-strict turns this off. --paper turns it off too."
         ),
     )
     compose.add_argument(
@@ -957,7 +999,12 @@ def build_parser() -> argparse.ArgumentParser:
     compose.add_argument(
         "--allow-live-quarter",
         action="store_true",
-        help="Keep receptions_q4 and total_q3 on a live card.",
+        help="Ignored. Quarter props are permanently banned.",
+    )
+    compose.add_argument(
+        "--allow-q4-receptions",
+        action="store_true",
+        help="Ignored. Quarter props are permanently banned.",
     )
     compose.add_argument(
         "--roof-override",
@@ -971,7 +1018,7 @@ def build_parser() -> argparse.ArgumentParser:
     compose.add_argument(
         "--allow-bench-blowout",
         action="store_true",
-        help="Keep a rush_yds_q4 over on a team with spread <= -8.",
+        help="Ignored for quarter props. Quarter props are permanently banned.",
     )
     compose.add_argument(
         "--sync-dirs",
@@ -1128,6 +1175,96 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Merged CSV path. Default writes back to --env-csv.",
+    )
+
+    slate_inputs = sub.add_parser(
+        "slate-inputs",
+        help="Fetch ESPN and NWS desk files when the local slate CSVs are absent",
+    )
+    slate_inputs.add_argument("--date", required=True, help="Slate date YYYY-MM-DD")
+    slate_inputs.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Desk directory. Default is config/weekN for that Sunday.",
+    )
+    slate_inputs.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace desk files that are already present.",
+    )
+    slate_inputs.add_argument(
+        "--cutoff-hour",
+        type=int,
+        default=19,
+        help="Drop kickoffs at or after this hour in America/New_York. Default 19.",
+    )
+    slate_screen = sub.add_parser(
+        "slate-screen",
+        help="Print candidate legs and stop before a live ticket or prelock file",
+    )
+    slate_screen.add_argument("--date", required=True, help="Slate date YYYY-MM-DD")
+    slate_screen.add_argument("--dir", type=Path, default=None, help="Desk directory.")
+    slate_screen.add_argument(
+        "--exclude",
+        default="",
+        help="Comma-separated names to drop for this screen only. Not a season scratch.",
+    )
+    slate_screen.add_argument(
+        "--exclude-note",
+        default="Not a season scratch.",
+        help="Note printed with --exclude.",
+    )
+    slate_screen.add_argument(
+        "--live-strict",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Record the live-card flag. This command still does not compose.",
+    )
+    slate_screen.add_argument(
+        "--max-tickets-per-leg",
+        type=int,
+        default=1,
+        help="Record the per-leg cap. This command does not write tickets.",
+    )
+    slate_screen.add_argument(
+        "--budget",
+        default="10-20",
+        help="Budget label in dollars. It is not spent.",
+    )
+    slate_screen.add_argument(
+        "--pbp",
+        type=Path,
+        default=None,
+        help="Local play-by-play parquet for yards per game. Omit to use the sibling file.",
+    )
+    slate_odds = sub.add_parser(
+        "slate-odds",
+        help="Cache Florida Hard Rock Bet lines for one Sunday daytime slate",
+    )
+    slate_odds.add_argument("--date", required=True, help="Slate date YYYY-MM-DD")
+    slate_odds.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Desk directory. Default is config/weekN for that Sunday.",
+    )
+    slate_odds.add_argument(
+        "--refresh-odds",
+        action="store_true",
+        help="Call The Odds API again. A cache hit does not spend credits.",
+    )
+    slate_odds.add_argument(
+        "--roster-csv",
+        type=Path,
+        default=None,
+        help="Roster CSV used only to fill team codes. Default is roster_DATE.csv.",
+    )
+    slate_odds.add_argument(
+        "--cutoff-hour",
+        type=int,
+        default=19,
+        help="Drop kickoffs at or after this hour in America/New_York. Default 19.",
     )
 
     refresh = sub.add_parser(
@@ -1572,23 +1709,30 @@ def _require_environment_fields(tickets: list, environment: dict) -> None:
     rows. A missing file stays a skip. Does not invent numbers.
     """
 
-    if not environment or not tickets:
+    if not tickets:
         return
     for ticket in tickets:
         for leg in ticket:
-            row = env_for(environment, leg.line.team, leg.line.opponent)
-            if row is None:
+            if not (leg.line.team or leg.line.opponent):
                 continue
-            label = row.game_id or f"{leg.line.team}@{leg.line.opponent}"
-            if row.implied_total is None:
+            row = env_for(environment, leg.line.team, leg.line.opponent)
+            label = f"{leg.line.team} vs {leg.line.opponent}"
+            if row is None:
                 raise ValueError(
-                    f"environment blank implied_total for {label} "
-                    f"({leg.line.team}); fill the field or omit --environment"
+                    "ENV_ODDS_INCOMPLETE: "
+                    f"missing environment row for {label}. "
+                    "compose_itt.json was not written."
                 )
-            if row.spread is None:
+            if row.implied_total is None or row.spread is None:
+                missing = []
+                if row.implied_total is None:
+                    missing.append("implied_total")
+                if row.spread is None:
+                    missing.append("spread")
                 raise ValueError(
-                    f"environment blank spread for {label} "
-                    f"({leg.line.team}); fill the field or omit --environment"
+                    "ENV_ODDS_INCOMPLETE: "
+                    f"{label} null {','.join(missing)}. "
+                    "compose_itt.json was not written."
                 )
 
 
@@ -1780,8 +1924,12 @@ def _rank_and_write(args: argparse.Namespace, out_csv: Path, report_path: Path |
         extra = ""
         if roster is not None and leg.warn == "wrong-team":
             found = lookup_player(leg.line, roster)
-            if found:
-                extra = f" (roster {found.team}, csv {leg.line.team})"
+            official = found.team if found is not None else ""
+            extra = f" (roster {official}, csv {leg.line.team})"
+            print(
+                f"TEAM_MISMATCH {leg.line.player_name} "
+                f"typed={leg.line.team} official={official}"
+            )
         print(f"  dropped {leg.line.player_name}: {leg.warn}{extra}")
     for row in off_card:
         print(f"  dropped {row.player_name}: off-card")
@@ -1916,7 +2064,15 @@ def _roster_for(args: argparse.Namespace, handoff: object = None):
     if getattr(args, "no_roster", False):
         return None
     roster = load_roster(getattr(args, "roster", None))
-    return apply_active_teams(roster, _handoff_teams(handoff))
+    roster = apply_active_teams(roster, _handoff_teams(handoff))
+    csv_path = getattr(args, "roster_csv", None)
+    if csv_path is None:
+        return roster
+    official = active_teams_from_csv(Path(csv_path))
+    roster, warnings = reconcile_roster(roster, official)
+    for note in warnings:
+        print(note)
+    return roster
 
 
 def _env_path(args: argparse.Namespace) -> Path | None:
@@ -1932,16 +2088,15 @@ def _env_path(args: argparse.Namespace) -> Path | None:
 
 
 def _env_odds_required(args: argparse.Namespace) -> bool:
-    """True when the operator set the flag, or when ``--env-csv`` is present.
+    """True when an environment path is set.
 
-    ``--environment`` alone keeps the older ticket-level blank check.
-    ``--no-require-env-odds`` turns the new check off.
+    A present file fails closed on a null spread or implied total.
+    ``--no-require-env-odds`` does not skip that check.
     """
 
-    explicit = getattr(args, "require_env_odds", None)
-    if explicit is not None:
-        return bool(explicit)
-    return getattr(args, "env_csv", None) is not None
+    if _env_path(args) is not None:
+        return True
+    return bool(getattr(args, "require_env_odds", None))
 
 
 def _odds_path_from_args(args: argparse.Namespace) -> Path | None:
@@ -2374,13 +2529,8 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     sizes = resolve_slip_sizes(args.slip_size, legs_text)
     paper_card = bool(getattr(args, "paper", False))
     live_strict = (not paper_card) and bool(getattr(args, "live_strict", True))
-    if live_strict:
-        legs_set = getattr(args, "legs", None)
-        slip_size = getattr(args, "slip_size", 2)
-        size_override = bool(legs_set is not None and str(legs_set).strip()) or (
-            slip_size is not None and int(slip_size) > 2
-        )
-        sizes = cap_live_slip_sizes(sizes, overridden=size_override)
+    # A live card no longer forces a 2-leg slip. The composer ranks every
+    # requested size by EV and copula. The quarter-market bar lives below.
     min_odds = args.min_odds
     max_odds = args.max_odds
     if auto:
@@ -2437,6 +2587,32 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                 return 2
     if market_filter:
         lines = [row for row in lines if row.stat_type in market_filter]
+    allow_q4 = bool(getattr(args, "allow_q4_receptions", False))
+    if (
+        allow_q4
+        or bool(getattr(args, "allow_live_quarter", False))
+        or bool(getattr(args, "allow_bench_blowout", False))
+    ):
+        print("QUARTER_PROP_BAN permanent; allow flags do not restore quarter props")
+    barred = [
+        row
+        for row in lines
+        if not live_market_allowed(
+            row.stat_type, paper=paper_card, allow_q4_receptions=allow_q4
+        )
+    ]
+    if barred:
+        lines = [
+            row
+            for row in lines
+            if live_market_allowed(
+                row.stat_type, paper=paper_card, allow_q4_receptions=allow_q4
+            )
+        ]
+        print(
+            f"dropped {len(barred)} rows: live-market-excluded "
+            f"({','.join(sorted({row.stat_type for row in barred}))})"
+        )
     slate_ids = {row.slate_id for row in lines if row.slate_id}
     if len(slate_ids) > 1:
         raise ValueError(f"mixed slate_id values in lines file: {sorted(slate_ids)}")
@@ -2508,12 +2684,28 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         environment=environment,
         max_line_age_minutes=getattr(args, "max_line_age", None),
     )
-    dropped = [leg for leg in excluded if leg.warn not in {"scratch"}]
+    quarantined = [leg for leg in excluded if leg.warn == STALE_ROLE_WARN]
+    dropped = [
+        leg for leg in excluded if leg.warn not in {"scratch", STALE_ROLE_WARN}
+    ]
     print(
         f"lines={len(lines)} live={len(live)} dropped={len(dropped) + len(off_card)} "
-        f"scratch={len(excluded) - len(dropped)}"
+        f"quarantined={len(quarantined)} "
+        f"scratch={len(excluded) - len(dropped) - len(quarantined)}"
     )
+    for leg in quarantined:
+        print(
+            f"  quarantined {leg.line.player_name}: {STALE_ROLE_WARN} "
+            f"{leg.line.stat_type} {leg.line.line} {leg.line.side}"
+        )
     for leg in dropped:
+        if leg.warn == "wrong-team" and roster is not None:
+            found = lookup_player(leg.line, roster)
+            official = found.team if found is not None else ""
+            print(
+                f"TEAM_MISMATCH {leg.line.player_name} "
+                f"typed={leg.line.team} official={official}"
+            )
         print(f"  dropped {leg.line.player_name}: {leg.warn}")
     for row in off_card:
         print(f"  dropped {row.player_name}: off-card")
@@ -2573,6 +2765,7 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         live, live_drops = filter_live_card_legs(
             live,
             allow_quarter=bool(getattr(args, "allow_live_quarter", False)),
+            allow_q4_receptions=allow_q4,
             max_juice=int(getattr(args, "max_live_juice", -125) or -125),
         )
         for leg, reason in live_drops:
@@ -2607,48 +2800,25 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         return 2
     for note in shared_leg_warnings(tickets, per_leg_cap):
         print(f"WARNING {note}")
-    # --env-csv fails closed on every blank team row before compose_itt.json.
-    # --environment keeps the ticket-level blank check below.
-    if _env_odds_required(args):
-        require_complete_env_odds(environment)
-    # A present environment file with a blank implied_total or spread on a
-    # ticket game fails before any ticket CSV, card, or compose_itt.json write.
+    # A present environment file fails closed on every slate team row before
+    # any card, ticket, or compose_itt.json write. --no-require-env-odds does
+    # not skip a null spread or implied total.
     if env_path is not None and env_path.is_file():
+        require_complete_env_odds(environment)
         _require_environment_fields(tickets, environment)
     if env_path is not None:
         for note in _weather_market_reviews(tickets, environment):
             print(note)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    if env_path is not None:
-        games = {
-            tuple(sorted({leg.line.team, leg.line.opponent}))
-            for ticket in tickets
-            for leg in ticket
-            if leg.line.team and leg.line.opponent
-        }
-        itt_rows = env_rows_for_games(environment, games) if tickets else []
-        source = env_path.name
-        if handoff is not None and not handoff.missing:
-            source = f"{source}+{Path(dfs_path).name}"
-        write_compose_itt(
-            out_dir / "compose_itt.json",
-            captured_at=captured_at,
-            source=source,
-            rows=itt_rows,
-        )
     min_edge = getattr(args, "min_edge", DEFAULT_MIN_EDGE)
     bankroll = getattr(args, "bankroll", None)
     priced_slips: dict[int, object] = {}
+    composed_ids: dict[int, str] = {}
     for index, ticket_legs in enumerate(tickets, start=1):
         typed_ids = {leg.line.ticket_id for leg in ticket_legs if leg.line.ticket_id}
         # Copy the operator's typed id when it is unambiguous; otherwise keep
         # the generated compose-00N placeholder. Never pad or prefix-match.
         composed_id = next(iter(typed_ids)) if len(typed_ids) == 1 else f"compose-{index:03d}"
-        write_csv(
-            out_dir / f"ticket-{index:03d}.csv",
-            ticket_rows(ticket_legs, composed_id, platform),
-            TICKET_FIELDS,
-        )
+        composed_ids[index] = composed_id
         estimate, _source, unconfirmed_estimate = estimate_multiplier(ticket_legs)
         priced = rank_slips(
             ticket_legs,
@@ -2683,6 +2853,41 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     for index, slip in priced_slips.items():
         stake_by_ticket[index] = (
             None if bankroll is None else stake_dollars(bankroll, slip.kelly)
+        )
+    for line in exposure_report(tickets, stake_by_ticket):
+        print(line)
+    exposure_cap = getattr(args, "max_leg_exposure", None)
+    if exposure_cap is not None:
+        breaches = leg_exposure_breaches(tickets, stake_by_ticket, float(exposure_cap))
+        if breaches:
+            for note in breaches:
+                print(note)
+            print(f"LEG_EXPOSURE_CAP max={float(exposure_cap):.2f}")
+            return 2
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if env_path is not None and env_path.is_file():
+        games = {
+            tuple(sorted({leg.line.team, leg.line.opponent}))
+            for ticket in tickets
+            for leg in ticket
+            if leg.line.team and leg.line.opponent
+        }
+        itt_rows = env_rows_for_games(environment, games) if tickets else []
+        source = env_path.name
+        if handoff is not None and not handoff.missing:
+            source = f"{source}+{Path(dfs_path).name}"
+        write_compose_itt(
+            out_dir / "compose_itt.json",
+            captured_at=captured_at,
+            source=source,
+            rows=itt_rows,
+        )
+    for index, ticket_legs in enumerate(tickets, start=1):
+        write_csv(
+            out_dir / f"ticket-{index:03d}.csv",
+            ticket_rows(ticket_legs, composed_ids[index], platform),
+            TICKET_FIELDS,
         )
 
     # Modeled-edge gate, over the legs that entered a card. ``weak-edge`` is a
@@ -2783,31 +2988,43 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     print(f"wrote {json_path}")
     if md_path is not None:
         print(f"wrote {md_path}")
-    if env_path is not None:
+    if env_path is not None and env_path.is_file():
         print(f"wrote {out_dir / 'compose_itt.json'}")
+    slate_date = resolve_slate_date(
+        getattr(args, "slate_date", None),
+        env_path,
+        getattr(args, "lines", None),
+    )
+    markdown = (
+        md_path.read_text(encoding="utf-8")
+        if md_path is not None
+        else _compose_card_md(tickets, priced_slips)
+    )
+    card_csv, card_md_dated = write_dated_card_files(
+        out_dir,
+        slate_date,
+        tickets,
+        markdown,
+        platform,
+        paper=paper_card,
+        extra_warnings=roof_notes,
+        require_odds=live_strict,
+    )
+    print(f"wrote {card_csv}")
+    print(f"wrote {card_md_dated}")
+    print(f"wrote {out_dir / f'prelock_{slate_date}.json'}")
+    sync_files = [card_csv, card_md_dated, out_dir / f"prelock_{slate_date}.json"]
+    if env_path is not None and env_path.is_file():
+        env_out = out_dir / "environment.csv"
+        status_path = out_dir / f"status_{slate_date}.json"
+        write_environment(env_out, environment)
+        write_env_status(status_path, environment, slate_date)
+        print(f"wrote {env_out}")
+        print(f"wrote {status_path}")
+        sync_files.extend([env_out, status_path])
     sync_dirs = list(getattr(args, "sync_dirs", None) or [])
     if sync_dirs:
-        slate_date = resolve_slate_date(
-            getattr(args, "slate_date", None),
-            env_path,
-            getattr(args, "lines", None),
-        )
-        markdown = (
-            md_path.read_text(encoding="utf-8")
-            if md_path is not None
-            else _compose_card_md(tickets, priced_slips)
-        )
-        card_csv, card_md_dated = write_dated_card_files(
-            out_dir,
-            slate_date,
-            tickets,
-            markdown,
-            platform,
-            paper=paper_card,
-            extra_warnings=roof_notes,
-            require_odds=live_strict,
-        )
-        for synced in sync_card_files([card_csv, card_md_dated], sync_dirs):
+        for synced in sync_card_files(sync_files, sync_dirs):
             print(f"synced {synced}")
     print("do not submit — type every ticket in-app")
     max_n = getattr(args, "max_exposure_per_player", None)
@@ -3466,6 +3683,163 @@ def _cmd_venue_card(args: argparse.Namespace) -> int:
     return 0
 
 
+def _slate_dir(args: argparse.Namespace, slate: date) -> Path:
+    chosen = getattr(args, "out", None) or getattr(args, "dir", None)
+    if chosen is not None:
+        return Path(chosen)
+    return week_directory(REPO_CONFIG, slate)
+
+
+def _cmd_slate_inputs(args: argparse.Namespace) -> int:
+    """Fetch the daytime desk. Do not open a book and do not write a prelock."""
+
+    slate = date.fromisoformat(args.date)
+    out = _slate_dir(args, slate)
+    if desk_is_present(out, slate) and not args.force:
+        print(f"slate inputs present: {out}")
+        return 0
+    desk = fetch_slate_inputs(
+        slate,
+        out,
+        force=bool(args.force),
+        cutoff_hour=int(args.cutoff_hour),
+    )
+    print(f"daytime_games={len(desk.games)}")
+    for game in desk.games:
+        print(f"game {game.away}@{game.home} {game.details or NO_EVIDENCE}")
+    for label in desk.excluded:
+        print(f"excluded_after_cutoff {label}")
+    print(f"roof_unknown={len(desk.roof_warnings)}")
+    for warning in desk.roof_warnings:
+        print(f"WARNING {warning}")
+    print(f"starters={len(desk.starters)} scratches={len(desk.scratches)}")
+    hou = next((row for row in desk.starters if row.team == "HOU"), None)
+    if hou is None:
+        print("HOU QB1=NO_EVIDENCE")
+    else:
+        print(f"HOU QB1={hou.starter} status={hou.status}")
+    print(f"week={nfl_week(slate)} wrote {out}")
+    return 0
+
+
+def _cmd_slate_screen(args: argparse.Namespace) -> int:
+    """Print ranked candidate legs. Stop before compose and before prelock."""
+
+    from ceminiparlays.slate_inputs import find_pbp
+
+    slate = date.fromisoformat(args.date)
+    directory = _slate_dir(args, slate)
+    names = [part.strip() for part in str(args.exclude).split(",") if part.strip()]
+    pbp = find_pbp(args.pbp)
+    text = render_step_a(
+        directory,
+        slate,
+        excludes=names,
+        exclude_note=str(args.exclude_note),
+        live_strict=bool(args.live_strict),
+        max_tickets_per_leg=int(args.max_tickets_per_leg),
+        budget=str(args.budget),
+        pbp=pbp,
+    )
+    print(text, end="")
+    return 0
+
+
+def _print_odds_credits(credits: dict[str, object], *, cached: bool) -> None:
+    label = "cached" if cached else "live"
+    print(f"odds_api={label}")
+    print(f"x-requests-used={credits.get('x-requests-used', '')}")
+    print(f"x-requests-remaining={credits.get('x-requests-remaining', '')}")
+    print(f"x-requests-last={credits.get('x-requests-last', '')}")
+
+
+def _print_hardrock_markets(payload: dict[str, object]) -> None:
+    from ceminiparlays.odds_api import MARKET_TO_STAT
+
+    returned = payload.get("markets_returned") or []
+    if not isinstance(returned, list) or not returned:
+        print("hardrock_markets=NO_EVIDENCE")
+    else:
+        parts: list[str] = []
+        for key in returned:
+            stat = MARKET_TO_STAT.get(str(key), "")
+            parts.append(f"{key}:{stat}" if stat else str(key))
+        print("hardrock_markets=" + ",".join(parts))
+    skipped = payload.get("markets_skipped") or []
+    if isinstance(skipped, list) and skipped:
+        print("markets_skipped=" + ",".join(str(item) for item in skipped))
+
+
+def _roster_csv_for(args: argparse.Namespace, directory: Path, day: str) -> Path:
+    chosen = getattr(args, "roster_csv", None)
+    if chosen is not None:
+        return Path(chosen)
+    return Path(directory) / f"roster_{day}.csv"
+
+
+def _cmd_slate_odds(args: argparse.Namespace) -> int:
+    """Cache Hard Rock lines. A cache hit does not call the network or read a key."""
+
+    import os
+
+    from ceminiparlays.fetch import odds_cache_paths, write_hardrock_cache
+
+    slate = date.fromisoformat(args.date)
+    out = _slate_dir(args, slate)
+    day = slate.isoformat()
+    raw_path, csv_path = odds_cache_paths(out, day)
+    roster_csv = _roster_csv_for(args, out, day)
+    captured = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M ET")
+    if raw_path.is_file() and not args.refresh_odds:
+        cached = json.loads(raw_path.read_text(encoding="utf-8"))
+        if not isinstance(cached, dict):
+            raise ValueError(f"{raw_path} is not an odds cache object")
+        credits = cached.get("credits") if isinstance(cached.get("credits"), dict) else {}
+        _print_odds_credits(credits, cached=True)
+        _print_hardrock_markets(cached)
+        print(f"odds_cache={raw_path}")
+        if csv_path.is_file():
+            print(f"lines_cache={csv_path}")
+        else:
+            write_hardrock_cache(
+                out,
+                day,
+                cached,
+                roster_csv=roster_csv,
+                secret="",
+                captured_at=captured,
+                force=False,
+            )
+            print(f"rebuilt {csv_path}")
+        return 0
+    from ceminiparlays.envfile import load_odds_api_key
+    from ceminiparlays.odds_api import pull_hardrock_daytime
+
+    source, key_name = load_odds_api_key()
+    print(f"odds_key_source={source}")
+    print(f"odds_key_name={key_name}")
+    secret = os.environ.get("THE_ODDS_API_KEY", "")
+    payload = pull_hardrock_daytime(slate, secret, cutoff_hour=int(args.cutoff_hour))
+    raw_written, csv_written, mismatch = write_hardrock_cache(
+        out,
+        day,
+        payload,
+        roster_csv=roster_csv,
+        secret=secret,
+        captured_at=captured,
+        force=True,
+    )
+    credits = payload.get("credits") if isinstance(payload.get("credits"), dict) else {}
+    _print_odds_credits(credits, cached=False)
+    _print_hardrock_markets(payload)
+    for note in payload.get("notes") or []:
+        print(f"odds_note={note}")
+    print(f"roster_mismatch={len(mismatch)}")
+    print(f"wrote {raw_written}")
+    print(f"wrote {csv_written}")
+    return 0
+
+
 def _cmd_refresh_roster(args: argparse.Namespace) -> int:
     """Update both NFL roster JSON files from the active whitelist."""
 
@@ -3512,6 +3886,9 @@ def main(argv: list[str] | None = None) -> int:
         "slip-screen": _cmd_slip_screen,
         "slip-screen-measure": _cmd_slip_screen_measure,
         "fetch": _cmd_fetch,
+        "slate-inputs": _cmd_slate_inputs,
+        "slate-screen": _cmd_slate_screen,
+        "slate-odds": _cmd_slate_odds,
         "check-inactives": _cmd_check_inactives,
         "log-slip": _cmd_log_slip,
         "discover-markets": _cmd_discover_markets,

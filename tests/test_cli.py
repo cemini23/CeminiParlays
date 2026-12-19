@@ -882,7 +882,21 @@ def test_compose_without_environment_skips_itt(tmp_path: Path) -> None:
     assert not (out_dir / "compose_itt.json").exists()
 
 
-def test_compose_writes_empty_itt_when_no_tickets(tmp_path: Path) -> None:
+def test_compose_writes_empty_itt_when_no_tickets(tmp_path: Path, capsys) -> None:
+    source = (ROOT / "examples" / "environment.csv").read_text(encoding="utf-8")
+    filled: list[str] = []
+    for index, line in enumerate(source.splitlines()):
+        if index == 0 or not line.strip():
+            filled.append(line)
+            continue
+        cells = line.split(",")
+        if cells[4] == "":
+            cells[4] = "21.0"
+        if cells[5] == "":
+            cells[5] = "3.0"
+        filled.append(",".join(cells))
+    env = tmp_path / "environment.csv"
+    env.write_text("\n".join(filled) + "\n", encoding="utf-8")
     out_dir = tmp_path / "compose"
     code = main(
         [
@@ -894,13 +908,16 @@ def test_compose_writes_empty_itt_when_no_tickets(tmp_path: Path) -> None:
             str(ROOT / "examples" / "sunday_lines.csv"),
             "--allow-rec-line",
             "--environment",
-            str(ROOT / "examples" / "environment.csv"),
+            str(env),
             "--out-dir",
             str(out_dir),
         ]
     )
-    # composed=0 requested=5 is a hard fail (ticket-count P0); ITT still written.
+    captured = capsys.readouterr()
+    # composed=0 requested=5 is a hard fail. A complete env still writes the ITT file.
     assert code == 2
+    assert "COMPOSED_SHORTFALL" in captured.out
+    assert "ENV_ODDS_INCOMPLETE" not in captured.err
     itt = json.loads((out_dir / "compose_itt.json").read_text(encoding="utf-8"))
     assert itt["rows"] == []
     assert itt["captured_at"].endswith("Z")
@@ -1334,7 +1351,7 @@ def test_compose_blank_spread_exits_before_writes(tmp_path: Path, capsys) -> Non
     )
     captured = capsys.readouterr()
     assert code == 2
-    assert "blank spread" in captured.err
+    assert "null spread" in captured.err
     assert not (out_dir / "card.txt").exists()
     assert not list(out_dir.glob("ticket-*.csv"))
 

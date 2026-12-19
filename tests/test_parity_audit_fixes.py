@@ -10,6 +10,7 @@ from ceminiparlays.compose import (
     FilterDrops,
     bench_blowout_q4_blocked,
     compose_tickets,
+    sync_card_files,
     tally_scratch_inactive,
 )
 from ceminiparlays.environment import (
@@ -200,7 +201,7 @@ def test_env_csv_fail_closed_does_not_write_compose_itt(
     legacy = build_parser().parse_args(
         ["compose", "--lines", "lines.csv", "--environment", "environment.csv"]
     )
-    assert _env_odds_required(legacy) is False
+    assert _env_odds_required(legacy) is True
 
 
 def test_merge_env_odds_command_writes_the_csv(
@@ -300,7 +301,7 @@ def test_bench_blowout_blocks_q4_rush_over_at_minus_eight() -> None:
         environment={**environment, **_env_row("KC", "LV", -3.0)},
         drops=drops,
     )
-    assert drops.bench_blowout_q4 == 1
+    assert drops.bench_blowout_q4 == 0
     assert [leg.line.player_key for leg in blocked[0]] == ["patrick_mahomes"]
     allowed = compose_tickets(
         [favorite],
@@ -312,7 +313,7 @@ def test_bench_blowout_blocks_q4_rush_over_at_minus_eight() -> None:
         environment=environment,
         allow_bench_blowout=True,
     )
-    assert [leg.line.stat_type for leg in allowed[0]] == ["rush_yds_q4"]
+    assert allowed == []
 
 
 def test_filter_drop_counts_cover_ev_correlation_and_scratch() -> None:
@@ -354,7 +355,7 @@ def test_filter_drop_counts_cover_ev_correlation_and_scratch() -> None:
         )
         == []
     )
-    assert corr.correlation_cap == 1
+    assert corr.correlation_cap == 0
     scratch = FilterDrops()
 
     class _Excluded:
@@ -422,6 +423,14 @@ def test_strict_ticket_count_overrides_allow_fewer(
     assert hard == 2
     assert "FILTER_DROPS" in hard_out
     assert "SHORT_CARD: composed 1 of 5 requested tickets" in hard_out
+
+
+def test_sync_card_files_skips_a_copy_onto_the_same_path(tmp_path: Path) -> None:
+    src = tmp_path / "hardrock_card_2026-12-13.csv"
+    src.write_text("ticket\n", encoding="utf-8")
+    copied = sync_card_files([src], [tmp_path])
+    assert copied == [src]
+    assert src.read_text(encoding="utf-8") == "ticket\n"
 
 
 def test_sync_dirs_copies_the_dated_card(

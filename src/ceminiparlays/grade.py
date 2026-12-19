@@ -25,7 +25,8 @@ NO_TOKENS = {"no", "n"}
 WIN_TOKENS = {"win", "won", "w"}
 LOSS_TOKENS = {"loss", "lose", "lost", "l"}
 #: Optional ledger columns. Unknown extra columns are ignored, never fatal.
-#: ``boost`` is a note. Payout uses ``multiplier`` only, never ``(1 + boost)``.
+#: ``boost_pct`` raises net profit on a full win. A blank boost keeps the
+#: displayed payout when that cell is set.
 OPTIONAL_LEDGER_COLUMNS = (
     "ticket_id",
     "ticket_id_clipped",
@@ -75,6 +76,26 @@ OPTIONAL_LEDGER_COLUMNS = (
     "side",
     "line",
     "actual",
+    # Hard Rock profit-boost notes. They do not fail schema validation.
+    "boost_pct",
+    "displayed_boosted_payout",
+    "tier",
+    "direction",
+    "total_tds",
+    "rushing_tds",
+    "receiving_tds",
+    "ticket_stake_usd",
+    "leg_num",
+    "player",
+    "gsis_id",
+    "kick_et",
+    "tax_adj_ev",
+    "t90_flag",
+    "leg_statuses",
+    "prop_edge",
+    "p_joint",
+    "ticket_ev",
+    "implied_prob",
 )
 NO_EVIDENCE = "NO_EVIDENCE"
 #: A Hard Rock ticket id from the bet slip is 18 or 19 digits. A shorter digit
@@ -129,6 +150,14 @@ class GradeSummary:
     #: Paper tickets. Price, payout, and Brier stay ``NO_EVIDENCE`` when the
     #: card did not store them. They are not added to cash PnL.
     paper_grades: list[dict[str, object]] = field(default_factory=list)
+    #: Settled legs over settled legs. Voids and open legs stay out.
+    ticket_leg_hits: int = 0
+    ticket_leg_misses: int = 0
+    ticket_leg_hit_rate: float = 0.0
+    unique_leg_hits: int = 0
+    unique_leg_misses: int = 0
+    unique_leg_hit_rate: float = 0.0
+    boost_notes: list[str] = field(default_factory=list)
 
 
 def _canonical_discrete(token: str) -> str | None:
@@ -216,6 +245,9 @@ _LEDGER_MARKETS = {
     "pass_tds": "pass_tds",
     "passing td": "pass_tds",
     "passing tds": "pass_tds",
+    "anytime_td": "anytime_td",
+    "anytime td": "anytime_td",
+    "anytime touchdown": "anytime_td",
 }
 
 
@@ -240,6 +272,27 @@ def _grade_two_plus_td(side: str, actual: str | float, line: str | float) -> str
     return "miss"
 
 
+def _grade_anytime_td(side: str, actual: str | float, line: str | float) -> str:
+    """Grade anytime TD. Yes is one or more scores. A number uses the line.
+
+    A yes or no token is the discrete scorer flag. A number is total touchdowns
+    (rushing plus receiving). The posted line is 0.5 when the cell is yes or blank.
+    Over, more, and yes hit when the player scores. Under hits when the player does not.
+    """
+
+    posted = 0.5 if isinstance(line, str) else float(line)
+    under = side in LESS_SIDES or side == "no"
+    if isinstance(actual, str):
+        if actual == "yes":
+            return "miss" if under else "hit"
+        if actual == "no":
+            return "hit" if under else "miss"
+        return "miss"
+    if under:
+        return "hit" if actual < posted else "miss"
+    return "hit" if actual > posted else "miss"
+
+
 def _grade_leg(
     side: str,
     actual: str | float,
@@ -250,6 +303,8 @@ def _grade_leg(
 
     if is_two_plus_td(stat_type):
         return _grade_two_plus_td(side, actual, line)
+    if canonical_ledger_market(stat_type) == "anytime_td":
+        return _grade_anytime_td(side, actual, line)
     expected = _discrete_expected(side)
     actual_discrete = isinstance(actual, str)
     line_discrete = isinstance(line, str)
@@ -284,15 +339,15 @@ def _leg_outcomes(raw: dict[str, str]) -> tuple[int, int, int]:
         hits = int(raw["hits"])
         n_legs = int(raw.get("n_legs") or raw.get("legs") or hits)
         return hits, max(n_legs - hits, 0), 0
+    typed = _typed_leg_statuses(raw)
+    if typed is not None:
+        return _counts_from_labels(typed)
     sides = [part.strip().lower() for part in raw.get("sides", "").split("|") if part.strip()]
     actual_parts = [part.strip() for part in raw.get("actuals", "").split("|") if part.strip()]
     line_parts = [part.strip() for part in raw.get("lines", "").split("|") if part.strip()]
     market_parts = [part.strip() for part in raw.get("market", "").split("|") if part.strip()]
     if len(actual_parts) != len(sides) or len(line_parts) != len(sides):
         raise ValueError("sides, lines, and actuals must have the same length")
-    typed = _typed_leg_statuses(raw)
-    if typed is not None:
-        return _counts_from_labels(typed)
     hits = misses = voids = 0
     for index, (side, actual_raw, line_raw) in enumerate(
         zip(sides, actual_parts, line_parts, strict=True)
@@ -1289,6 +1344,7 @@ def _settled_row(
     displayed: float | None,
     platform: str,
     profile_dir: Path | None,
+    notes: list[str] | None = None,
 ) -> tuple[float, float, float, float]:
     """(pnl, cash, bonus in, bonus out) when the ledger is settled from prices."""
 
@@ -1306,16 +1362,36 @@ def _settled_row(
         profile_dir,
     )
     net = stake * (payout - 1.0)
-    boosted = _parse_paid(raw.get("displayed_boosted_payout"))
     full_win = (
         miss_count == 0
         and void_count == 0
         and hit_count == effective_n_legs
         and effective_n_legs > 0
     )
-    if boosted is not None and boosted > 0.0 and full_win:
-        net = boosted - stake
-        payout = (boosted / stake) if stake else 0.0
+    fraction = _boost_fraction(raw.get("boost_pct"))
+    displayed_cash = _parse_paid(raw.get("displayed_boosted_payout"))
+    label = (raw.get("ticket_id") or "").strip() or "ticket"
+    if full_win and fraction is not None:
+        base_profit = stake * (payout - 1.0)
+        total_return = stake + base_profit * (1.0 + fraction)
+        if displayed_cash is not None and displayed_cash > 0.0:
+            if total_return > displayed_cash + 0.01:
+                if notes is not None:
+                    notes.append(
+                        f"BOOST_CAPPED {label} formula={total_return:.2f} "
+                        f"displayed={displayed_cash:.2f}"
+                    )
+                total_return = displayed_cash
+            elif abs(total_return - displayed_cash) > 0.01 and notes is not None:
+                notes.append(
+                    f"BOOST_MISMATCH {label} formula={total_return:.2f} "
+                    f"displayed={displayed_cash:.2f}"
+                )
+        net = total_return - stake
+        payout = (total_return / stake) if stake else 0.0
+    elif displayed_cash is not None and displayed_cash > 0.0 and full_win:
+        net = displayed_cash - stake
+        payout = (displayed_cash / stake) if stake else 0.0
     if stake_kind == "bonus":
         return net, 0.0, stake, stake * payout
     if stake_kind in NO_SWEAT_KINDS and miss_count > 0:
@@ -1365,6 +1441,10 @@ class _LedgerState:
     promo_value: float = 0.0
     promo_confirmed: bool = True
     paper_grades: list[dict[str, object]] = field(default_factory=list)
+    ticket_leg_hits: int = 0
+    ticket_leg_misses: int = 0
+    unique_legs: dict[tuple[str, str, str, str], str] = field(default_factory=dict)
+    boost_notes: list[str] = field(default_factory=list)
 
     def add_row(
         self, raw: dict[str, str], row_index: int, env: _LedgerEnv
@@ -1456,6 +1536,7 @@ class _LedgerState:
 
         if row.paper:
             self.paper_grades.append(_paper_grade(raw, row))
+            self._record_leg_rates(raw, row.labels)
             return
         self._claim_ticket(row.stake, row.stake_kind, row.ticket_id, raw)
         platform = normalize_platform(
@@ -1494,8 +1575,24 @@ class _LedgerState:
                 displayed,
                 platform,
                 env.profile_dir,
+                self.boost_notes,
             )
+        self._record_leg_rates(raw, row.labels)
         self._post_pnl(amounts, row.off_card, row.ticket_id, row_index)
+
+    def _record_leg_rates(self, raw: dict[str, str], labels: list[str]) -> None:
+        """Count settled ticket legs and one result per unique leg."""
+
+        keys = _unique_leg_keys(raw, len(labels))
+        for index, label in enumerate(labels):
+            if label == "HIT":
+                self.ticket_leg_hits += 1
+            elif label == "MISS":
+                self.ticket_leg_misses += 1
+            else:
+                continue
+            key = keys[index] if index < len(keys) else ("", "", "", str(index))
+            self.unique_legs.setdefault(key, label)
 
     def _claim_ticket(
         self, stake: float, stake_kind: str, ticket_id: str, raw: dict[str, str]
@@ -1689,7 +1786,238 @@ class _LedgerState:
             net_pnl=self.cash_pnl + self.promo_value,
             hold_tickets=self.hold_tickets,
             paper_grades=self.paper_grades,
+            ticket_leg_hits=self.ticket_leg_hits,
+            ticket_leg_misses=self.ticket_leg_misses,
+            ticket_leg_hit_rate=_hit_rate(self.ticket_leg_hits, self.ticket_leg_misses),
+            unique_leg_hits=sum(1 for label in self.unique_legs.values() if label == "HIT"),
+            unique_leg_misses=sum(1 for label in self.unique_legs.values() if label == "MISS"),
+            unique_leg_hit_rate=_hit_rate(
+                sum(1 for label in self.unique_legs.values() if label == "HIT"),
+                sum(1 for label in self.unique_legs.values() if label == "MISS"),
+            ),
+            boost_notes=self.boost_notes,
         )
+
+
+def _hit_rate(hits: int, misses: int) -> float:
+    """Hits over settled legs. Voids and open legs stay out of the rate."""
+
+    total = hits + misses
+    if total <= 0:
+        return 0.0
+    return hits / total
+
+
+def _boost_fraction(raw: str | None) -> float | None:
+    """A profit-boost fraction. ``20`` and ``20%`` are 0.20. ``1`` is 100%.
+
+    A value above 1 is percent points. A value at or below 1 is a fraction.
+    A trailing percent sign is always percent points. Blank, negative, and
+    non-numeric cells return ``None``.
+    """
+
+    text = (raw or "").strip()
+    if not text:
+        return None
+    percent = text.endswith("%")
+    cleaned = text[:-1].strip() if percent else text
+    cleaned = cleaned.replace(",", "")
+    try:
+        value = float(cleaned)
+    except ValueError:
+        return None
+    if value < 0:
+        return None
+    if percent or value > 1.0:
+        return value / 100.0
+    return value
+
+
+def _unique_leg_keys(
+    raw: dict[str, str], width: int
+) -> list[tuple[str, str, str, str]]:
+    """One ``(entity, market, side, line)`` key per settled leg."""
+
+    players = _player_cells(raw)
+    if not players:
+        players = _pipe_cells(raw, "player")
+    markets = [
+        part.strip() for part in (raw.get("market") or "").split("|") if part.strip()
+    ]
+    sides = [
+        part.strip().lower()
+        for part in (raw.get("sides") or raw.get("side") or "").split("|")
+        if part.strip()
+    ]
+    lines = [part.strip() for part in (raw.get("lines") or raw.get("line") or "").split("|")]
+    keys: list[tuple[str, str, str, str]] = []
+    for index in range(width):
+        entity = players[index] if index < len(players) else ""
+        if index < len(markets):
+            market = markets[index]
+        elif len(markets) == 1:
+            market = markets[0]
+        else:
+            market = ""
+        side = sides[index] if index < len(sides) else ""
+        line = lines[index] if index < len(lines) else ""
+        keys.append((entity.casefold(), canonical_ledger_market(market), side, line))
+    return keys
+
+
+def assert_ledger_schema(fieldnames: list[str] | None) -> list[str]:
+    """Return unknown column names. Extra columns never fail validation.
+
+    ``boost_pct`` and ``displayed_boosted_payout`` are optional notes.
+    """
+
+    known = set(OPTIONAL_LEDGER_COLUMNS)
+    known.update(
+        {
+            "stake",
+            "sides",
+            "lines",
+            "actuals",
+            "n_legs",
+            "legs",
+            "platform",
+            "mode",
+            "multiplier",
+            "hits",
+            "slip_id",
+        }
+    )
+    return [name for name in (fieldnames or []) if name not in known]
+
+
+def _filled_cell(row: dict[str, str], *keys: str) -> str:
+    for key in keys:
+        text = (row.get(key) or "").strip()
+        if text:
+            return text
+    return ""
+
+
+def _first_filled(rows: list[dict[str, str]], key: str) -> str:
+    for row in rows:
+        text = (row.get(key) or "").strip()
+        if text:
+            return text
+    return ""
+
+
+def _leg_actual_cell(row: dict[str, str]) -> str:
+    """The graded number. Anytime TD uses ``total_tds`` or rush plus receiving."""
+
+    actual = _filled_cell(row, "actual")
+    if actual:
+        return actual
+    total = _filled_cell(row, "total_tds")
+    if total:
+        return total
+    rush = (row.get("rushing_tds") or "").strip()
+    receiving = (row.get("receiving_tds") or "").strip()
+    if not rush and not receiving:
+        return ""
+    try:
+        total_value = float(rush or "0") + float(receiving or "0")
+    except ValueError:
+        return rush or receiving
+    if total_value.is_integer():
+        return str(int(total_value))
+    return str(total_value)
+
+
+def _leg_line_cell(row: dict[str, str]) -> str:
+    line = _filled_cell(row, "line")
+    market = canonical_ledger_market(_filled_cell(row, "market"))
+    if market == "anytime_td" and not line:
+        return "0.5"
+    return line
+
+
+def _needs_leg_group(rows: list[dict[str, str]]) -> bool:
+    """True for one-row-per-leg files that have no pipe-separated ``sides``."""
+
+    if not rows:
+        return False
+    saw_leg = False
+    for row in rows:
+        if (row.get("sides") or "").strip():
+            return False
+        if (row.get("side") or row.get("direction") or "").strip():
+            saw_leg = True
+    return saw_leg
+
+
+def _merge_leg_group(ticket_id: str, members: list[dict[str, str]]) -> dict[str, str]:
+    """One slip from the leg rows that share ``ticket_id``. Stake is counted once."""
+
+    merged = dict(members[0])
+    sides: list[str] = []
+    lines: list[str] = []
+    actuals: list[str] = []
+    markets: list[str] = []
+    players: list[str] = []
+    statuses: list[str] = []
+    odds: list[str] = []
+    for row in members:
+        side = _filled_cell(row, "side", "direction")
+        if not side:
+            continue
+        sides.append(side)
+        lines.append(_leg_line_cell(row))
+        actuals.append(_leg_actual_cell(row))
+        markets.append(_filled_cell(row, "market"))
+        players.append(_filled_cell(row, "player_name", "player"))
+        statuses.append((row.get("leg_status") or "").strip())
+        price = _filled_cell(row, "book_american_odds", "leg_odds", "displayed_odds")
+        if price:
+            odds.append(price)
+    if not sides:
+        return merged
+    merged["ticket_id"] = ticket_id
+    merged["sides"] = "|".join(sides)
+    merged["lines"] = "|".join(lines)
+    merged["actuals"] = "|".join(actuals)
+    if all(markets):
+        merged["market"] = "|".join(markets)
+    if any(players):
+        merged["player_name"] = "|".join(players)
+    if any(statuses):
+        merged["leg_status"] = "|".join(status or "UNGRADED" for status in statuses)
+    merged["n_legs"] = str(len(sides))
+    stake = _first_filled(members, "stake") or _first_filled(members, "ticket_stake_usd")
+    if stake:
+        merged["stake"] = stake
+    boost = _first_filled(members, "boost_pct")
+    if boost:
+        merged["boost_pct"] = boost
+    displayed = _first_filled(members, "displayed_boosted_payout")
+    if displayed:
+        merged["displayed_boosted_payout"] = displayed
+    if len(odds) > 1:
+        merged["book_american_odds"] = "|".join(odds)
+    return merged
+
+
+def _group_leg_rows(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Collapse leg-level rows onto one slip per ``ticket_id``.
+
+    A file that already stores ``sides`` stays one row per slip.
+    """
+
+    if not _needs_leg_group(rows):
+        return rows
+    groups: dict[str, list[dict[str, str]]] = {}
+    order: list[str] = []
+    for index, row in enumerate(rows):
+        ticket = (row.get("ticket_id") or "").strip() or f"row-{index + 2}"
+        if ticket not in groups:
+            order.append(ticket)
+            groups[ticket] = []
+        groups[ticket].append(row)
+    return [_merge_leg_group(ticket, groups[ticket]) for ticket in order]
 
 
 def grade_ledger(
@@ -1711,8 +2039,11 @@ def grade_ledger(
     )
     state = _LedgerState()
     with path.open(newline="", encoding="utf-8") as handle:
-        for row_index, raw in enumerate(csv.DictReader(handle), start=2):
-            state.add_row(raw, row_index, env)
+        reader = csv.DictReader(handle)
+        assert_ledger_schema(list(reader.fieldnames or []))
+        raw_rows = [dict(row) for row in reader]
+    for row_index, raw in enumerate(_group_leg_rows(raw_rows), start=2):
+        state.add_row(raw, row_index, env)
     return state.summary()
 
 

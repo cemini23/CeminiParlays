@@ -8,6 +8,22 @@ from scipy.stats import lognorm, norm, poisson
 
 StatFamily = Literal["lognormal", "normal", "poisson"]
 
+#: Continuous yardage markets. A Poisson marginal is never correct here: it is
+#: a count law and it saturates an under to 1.0 on a low sample median.
+YARDAGE_STATS = frozenset({"rush_rec_yds", "pass_rush_yds"})
+#: Smallest SD a fitted yardage law may carry. A degenerate SD turns a line
+#: below the median into P = 1.0, which is never a real NFL prop price. The
+#: share is a floor only: a typed sigma above it is kept exactly.
+YARDAGE_MIN_SIGMA_SHARE = 0.10
+YARDAGE_MIN_SIGMA = 2.0
+
+
+def is_yardage_stat(stat_type: str) -> bool:
+    text = (stat_type or "").strip().lower()
+    if len(text) > 3 and text[-3:-1] == "_q" and text[-1] in "1234":
+        text = text[:-3]
+    return text.endswith("_yds") or text in YARDAGE_STATS
+
 
 @dataclass(frozen=True)
 class FairResult:
@@ -23,8 +39,14 @@ class FairResult:
 
 
 def choose_family(stat_type: str, median: float) -> StatFamily:
-    """Pick a marginal family from the wiki decision tree."""
+    """Pick a marginal family from the wiki decision tree.
 
+    Yardage is checked before the low-median rule. A two-yard receiving median
+    over nine games is a real yardage outcome, not a count: Poisson would price
+    every under as certain.
+    """
+
+    stat_type = (stat_type or "").strip().lower()
     discrete_low = {
         "pass_tds",
         # ``pass_td`` is an accepted spelling alias of ``pass_tds``; a CSV
@@ -36,14 +58,37 @@ def choose_family(stat_type: str, median: float) -> StatFamily:
         "anytime_td",
         "ints",
         "sacks",
+        "interceptions",
     }
-    if stat_type in discrete_low or median < 3:
+    if stat_type in discrete_low:
+        return "poisson"
+    if is_yardage_stat(stat_type):
+        return "lognormal"
+    if median < 3:
         return "poisson"
     if stat_type in {"receptions", "pass_att", "pass_cmp", "rush_att"} and median < 8:
         return "poisson"
-    if stat_type.endswith("_yds") or stat_type in {"rush_rec_yds", "pass_rush_yds"}:
-        return "lognormal"
     return "normal"
+
+
+def resolve_family(
+    stat_type: str, family: str | None, median: float
+) -> StatFamily:
+    """A typed family, with the yardage guard applied on top of it.
+
+    A cached distributions row may still say ``poisson`` for a yardage market
+    from before the guard existed. The guard wins for continuous yardage; an
+    explicit Gaussian family stays as typed.
+    """
+
+    text = (str(family or "")).strip().lower()
+    if is_yardage_stat(stat_type):
+        if text in {"lognormal", "normal"}:
+            return text  # type: ignore[return-value]
+        return "lognormal"
+    if text in {"lognormal", "normal", "poisson"}:
+        return text  # type: ignore[return-value]
+    return choose_family(stat_type, median)
 
 
 def p_over_line(
@@ -65,7 +110,10 @@ def p_over_line(
     if sigma < 0:
         raise ValueError("sigma must be non-negative")
 
-    resolved = family or choose_family(stat_type, median)
+    resolved = resolve_family(stat_type, family, median)
+    if is_yardage_stat(stat_type) and resolved in {"lognormal", "normal"}:
+        floor = max(YARDAGE_MIN_SIGMA, YARDAGE_MIN_SIGMA_SHARE * median)
+        sigma = max(sigma, floor)
     note = ""
     p_push = 0.0
     p_at_median = 0.5

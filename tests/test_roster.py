@@ -54,6 +54,13 @@ def test_moved_2026_players_match_espn() -> None:
     assert lookup_player(_line("Isiah Pacheco", "DET"), roster).team == "DET"
     assert roster_mismatch(_line("Isiah Pacheco", "KC"), roster) == "wrong-team"
     assert lookup_player(_line("Kenneth Walker III", "KC"), roster).team == "KC"
+    assert roster_mismatch(_line("Kenneth Walker III", "SEA"), roster) == "wrong-team"
+    assert lookup_player(_line("Darnell Mooney", "NYG"), roster).team == "NYG"
+    assert roster_mismatch(_line("Darnell Mooney", "NYG"), roster) is None
+    assert roster_mismatch(_line("Darnell Mooney", "ATL"), roster) == "wrong-team"
+    assert lookup_player(_line("Mike Evans", "SF"), roster).team == "SF"
+    assert roster_mismatch(_line("Mike Evans", "SF"), roster) is None
+    assert roster_mismatch(_line("Mike Evans", "TB"), roster) == "wrong-team"
 
 
 def test_roster_copies_use_the_2026_team_set() -> None:

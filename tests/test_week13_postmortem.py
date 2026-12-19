@@ -437,9 +437,13 @@ def test_compose_writes_prelock_and_warns_on_an_unknown_roof(tmp_path: Path) -> 
     )
     env = tmp_path / "environment.csv"
     env.write_text(
-        "game_id,team,opp,implied_total,spread,roof,indoor\n"
-        "DET@ATL,ATL,DET,24,3.5,retractable,true\n"
-        "DET@ATL,DET,ATL,21,-3.5,retractable,true\n",
+        "game_id,team,opp,implied_total,spread,roof,indoor,roof_state\n"
+        "DET@ATL,ATL,DET,24,3.5,retractable,true,\n"
+        "DET@ATL,DET,ATL,21,-3.5,retractable,true,\n"
+        "MIA@BUF,BUF,MIA,22.5,-2.5,open,false,outdoor\n"
+        "MIA@BUF,MIA,BUF,21.0,2.5,open,false,outdoor\n"
+        "PHI@ATL,PHI,ATL,24.0,-3.0,open,false,outdoor\n"
+        "PHI@ATL,ATL,PHI,21.0,3.0,open,false,outdoor\n",
         encoding="utf-8",
     )
     out_dir = tmp_path / "out"
@@ -635,14 +639,14 @@ def test_live_strict_caps_legs_and_blocks_juice(tmp_path: Path) -> None:
         "open",
     ]
     assert [(leg.line.player_key, reason) for leg, reason in dropped] == [
-        ("q4", "live-quarter"),
-        ("q3", "live-quarter"),
+        ("q4", "banned-quarter"),
+        ("q3", "banned-quarter"),
         ("heavy", "live-juice"),
         ("blank", "live-juice"),
     ]
     allowed, allowed_drops = filter_live_card_legs([quarter, total], allow_quarter=True)
-    assert allowed_drops == []
-    assert [leg.line.stat_type for leg in allowed] == ["receptions_q4", "total_q3"]
+    assert [leg.line.player_key for leg, _reason in allowed_drops] == ["q4", "q3"]
+    assert allowed == []
     gap = live_odds_gaps([[unpriced]])
     assert gap == ["LIVE_ODDS_REQUIRED open pass_yds more 220.5"]
     with pytest.raises(ValueError, match="LIVE_ODDS_REQUIRED"):
@@ -700,8 +704,7 @@ def test_live_card_drops_quarter_and_heavy_juice(tmp_path: Path, capsys) -> None
     )
     out = capsys.readouterr().out
     assert code == 0
-    assert "live-quarter receptions_q4" in out
-    assert "live-quarter total_q3" in out
+    assert "live-market-excluded (receptions_q4,total_q3)" in out
     assert "live-juice pass_yds" in out
     payload = json.loads((out_dir / "prelock.json").read_text(encoding="utf-8"))
     assert payload["paper"] is False
@@ -726,12 +729,10 @@ def test_live_card_drops_quarter_and_heavy_juice(tmp_path: Path, capsys) -> None
             str(tmp_path / "paper"),
         ]
     )
-    paper_out = capsys.readouterr().out
-    assert paper_code == 0
-    assert "live-quarter" not in paper_out
-    paper = json.loads((tmp_path / "paper" / "prelock.json").read_text(encoding="utf-8"))
-    assert paper["paper"] is True
-    assert "receptions_q4" in {leg["market"] for leg in paper["legs"]}
+    paper_captured = capsys.readouterr()
+    assert paper_code == 2
+    assert "BANNED_QUARTER_PROP" in paper_captured.err
+    assert not (tmp_path / "paper" / "prelock.json").exists()
 
 
 def _closed_roof(folder: Path) -> Path:

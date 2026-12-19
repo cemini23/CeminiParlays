@@ -430,14 +430,16 @@ def test_overlay_copies_a_telemetry_team_when_the_column_exists() -> None:
     assert "team" not in players[0]
 
 
-def test_allow_short_card_is_compose_only(capsys: pytest.CaptureFixture[str]) -> None:
+def test_allow_short_card_is_on_rank_run_and_compose(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     parser = build_parser()
-    args = parser.parse_args(["compose", "--lines", "lines.csv", "--allow-short-card"])
-    assert args.allow_short_card is True
-    with pytest.raises(SystemExit):
-        parser.parse_args(
-            ["rank", "--lines", "a.csv", "--distributions", "b.csv", "--allow-short-card"]
+    for command in ("compose", "rank", "run"):
+        extra = ["--distributions", "b.csv"] if command != "compose" else []
+        args = parser.parse_args(
+            [command, "--lines", "lines.csv", *extra, "--allow-short-card"]
         )
+        assert args.allow_short_card is True
     assert short_card_exit(4, 6, False) == 2
     text = capsys.readouterr().out
     assert "SHORT_CARD: composed 4 of 6 requested tickets" in text

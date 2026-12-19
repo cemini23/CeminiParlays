@@ -48,3 +48,80 @@ def load_env_file(path: Path) -> int:
 def load_dotenv_defaults(repo_root: Path | None = None) -> int:
     root = repo_root if repo_root is not None else REPO_ROOT
     return load_env_file(Path(root) / ".env")
+
+
+_PREFERRED_ODDS_KEYS = ("THE_ODDS_API_KEY", "ODDS_API_KEY", "THEODDS_API_KEY")
+
+
+def _is_odds_key_name(name: str) -> bool:
+    upper = name.strip().upper()
+    if upper in _PREFERRED_ODDS_KEYS:
+        return True
+    return "ODDS" in upper and "KEY" in upper
+
+
+def odds_key_search_paths(repo_root: Path | None = None) -> list[Path]:
+    """Places an Odds API key file may live. The list does not include values."""
+
+    root = Path(repo_root) if repo_root is not None else REPO_ROOT
+    home = Path.home()
+    return [
+        root / ".env",
+        root / "osint.env",
+        root.parent / "osint.env",
+        root.parent / ".env",
+        home / "osint.env",
+        home / ".config" / "osint.env",
+        home / "Projects" / "osint.env",
+        home / "Projects" / "OSINT WORKSPACE" / "osint.env",
+        home / "Projects" / "OSINT WORKSPACE" / ".env",
+        home / "Desktop" / "OSINT WORKSPACE" / "osint.env",
+        home / "Desktop" / "OSINT WORKSPACE" / ".env",
+    ]
+
+
+def _pick_odds_key(pairs: dict[str, str]) -> tuple[str, str]:
+    for name in _PREFERRED_ODDS_KEYS:
+        value = pairs.get(name, "").strip()
+        if value:
+            return name, value
+    for name, value in pairs.items():
+        if _is_odds_key_name(name) and value.strip():
+            return name, value.strip()
+    return "", ""
+
+
+def load_odds_api_key(paths: list[Path] | None = None) -> tuple[str, str]:
+    """Set ``THE_ODDS_API_KEY`` from the environment or one odds-key file.
+
+    Returns ``(source, key name)``. The value is not returned. An existing
+    environment value wins. Only an odds-key name is copied out of a file.
+    Other secrets in that file stay on disk.
+    """
+
+    current = os.environ.get("THE_ODDS_API_KEY", "").strip()
+    if current:
+        return "environment", "THE_ODDS_API_KEY"
+    for name in _PREFERRED_ODDS_KEYS:
+        value = os.environ.get(name, "").strip()
+        if value:
+            os.environ["THE_ODDS_API_KEY"] = value
+            return "environment", name
+    for name, value in list(os.environ.items()):
+        if _is_odds_key_name(name) and value.strip():
+            os.environ["THE_ODDS_API_KEY"] = value.strip()
+            return "environment", name
+    search = odds_key_search_paths() if paths is None else list(paths)
+    for path in search:
+        if not path.is_file():
+            continue
+        try:
+            pairs = parse_env_text(path.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        name, value = _pick_odds_key(pairs)
+        if not value:
+            continue
+        os.environ["THE_ODDS_API_KEY"] = value
+        return str(path), name
+    raise ValueError("THE_ODDS_API_KEY is unset")

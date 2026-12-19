@@ -85,6 +85,8 @@ def prelock_record(
     line: object,
     paper: bool,
     entity: str = "",
+    tier: str = "",
+    ticket_id: str = "",
 ) -> dict[str, object]:
     """One leg as it stood before lock.
 
@@ -104,6 +106,8 @@ def prelock_record(
         "side": side,
         "line": _line_cell(line),
         "paper": bool(paper),
+        "tier": tier,
+        "ticket_id": ticket_id,
     }
 
 
@@ -128,6 +132,8 @@ def prelock_record_from_mapping(row: Mapping[str, object], *, paper: bool) -> di
         or row.get("player_key")
         or ""
     )
+    tier = row.get("tier") or ""
+    ticket_id = row.get("ticket_id") or ""
     return prelock_record(
         displayed_odds=odds,
         model_prob=model,
@@ -136,6 +142,8 @@ def prelock_record_from_mapping(row: Mapping[str, object], *, paper: bool) -> di
         line=line,
         paper=paper,
         entity=str(entity),
+        tier=str(tier),
+        ticket_id=str(ticket_id),
     )
 
 

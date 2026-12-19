@@ -1,0 +1,7 @@
+platform,mode,legs,sides,lines,actuals,stake,multiplier,ticket_id,market,stake_kind
+hardrock,parlay,Chris Bell|Ashton Jeanty,under|over,1.5|25.5,3.0|29.0,3.50,+340,HR14-1,receptions|rec_yds,cash
+hardrock,single,Kyren Williams,over,22.5,35.0,3.50,-120,HR14-2,rush_yds,cash
+hardrock,parlay,Sione Vaki|Darnell Mooney,under|under,2.5|15.5,2.0|0.0,3.50,+302,HR14-3,receptions|rec_yds,cash
+hardrock,parlay,Sione Vaki|Juwan Johnson|Konata Mumpfield,under|over|under,22.5|14.5|3.5,8.0|70.0|5.0,3.50,+567,HR14-4,rec_yds|rec_yds|receptions,cash
+hardrock,parlay,Kenneth Walker III|Chuba Hubbard|Kyle Monangai|Bijan Robinson,over|over|over|over,0.5|0.5|0.5|0.5,0.0|3.0|1.0|1.0,3.80,+423,HR14-5,anytime_td|anytime_td|anytime_td|anytime_td,cash
+hardrock,parlay,Chris Bell|Kyren Williams|Sione Vaki|Ashton Jeanty,under|over|under|over,1.5|22.5|2.5|25.5,3.0|35.0|2.0|29.0,5.00,+1634,HR14-6,receptions|rush_yds|receptions|rec_yds,cash

@@ -5,7 +5,7 @@ from typing import Literal
 
 from scipy.optimize import brentq
 
-DevigMethod = Literal["multiplicative", "additive", "power"]
+DevigMethod = Literal["multiplicative", "additive", "power", "shin", "probit"]
 
 BRENTQ_BRACKETS: tuple[tuple[float, float], ...] = ((1.0, 8.0), (0.05, 32.0))
 
@@ -113,6 +113,21 @@ def devig_two_way(
         k_opt = _power_k(pi_over, pi_under)
         p_over, p_under = _normalize_pair(pi_over**k_opt, pi_under**k_opt)
         return DevigResult(p_over, p_under, method, k_opt, width, overround)
+
+    if method in {"shin", "probit"}:
+        from ceminiparlays.pricing.devig import probit_devig, shin_devig
+
+        result = shin_devig(odds_over, odds_under) if method == "shin" else probit_devig(
+            odds_over, odds_under
+        )
+        return DevigResult(
+            result.p_over,
+            result.p_under,
+            method,
+            1.0,
+            result.market_width_cents,
+            result.hold_pct / 100.0,
+        )
 
     raise ValueError(f"unknown de-vig method: {method}")
 

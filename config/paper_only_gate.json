@@ -1,0 +1,8 @@
+{
+  "PAPER_ONLY_GATE": true,
+  "release_gate_passed": false,
+  "model_brier": 0.25789783127721644,
+  "market_novig_brier": 0.25131686637226225,
+  "simulated_roi": 0.1353890259982731,
+  "rule": "PAPER_ONLY_GATE stays true until out-of-sample model_brier <= market_novig_brier AND simulated ROI > 0%"
+}

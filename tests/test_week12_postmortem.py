@@ -352,7 +352,7 @@ def test_underdog_markets_round_trip_through_log_slip_and_grade(tmp_path: Path) 
     with card.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     assert [row["market"] for row in rows] == ["rec_yds", "rush_yds", "receptions"]
-    assert [row["stat_type"] for row in rows] == ["rec_yds", "rush_yds", "receptions"]
+    assert [row["side"] for row in rows] == ["over", "over", "over"]
     ledger = write_ledger_from_entered(entered, tmp_path / "ledger.csv", platform="underdog")
     summary = grade_ledger(ledger)
     assert summary.n_slips == 1

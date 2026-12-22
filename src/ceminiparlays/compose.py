@@ -24,6 +24,27 @@ from ceminiparlays.q4_checkdown import (
     q4_receptions_under_blocked,
 )
 from ceminiparlays.slips import LESS_SIDES, MORE_SIDES, EvaluatedLeg
+from ceminiparlays.pricing.composer import (  # noqa: F401
+    CORE_MAX_LEGS,
+    CORE_MIN_LEGS,
+    LOTTO_MAX_LEGS,
+    MAX_TICKET_LEGS,
+    NO_BET_LABEL,
+    ComposerResult,
+    ComposerTicket,
+    TicketSubsetError,
+    boosted_profit,
+    boosted_return,
+    effective_decimal,
+    find_subset_tickets,
+    is_strict_subset,
+    optimize_boosted_ticket,
+    select_tickets,
+    ticket_decimal,
+    ticket_ev,
+    validate_leg_count,
+    validate_no_subset_tickets,
+)
 
 #: Largest pool the composer enumerates. 14 choose 5 is still tiny.
 COMPOSE_POOL = 14
@@ -980,6 +1001,14 @@ def compose_tickets(
                 signature = frozenset(keys)
                 if signature in chosen or signature in rejected:
                     continue
+                if any(
+                    is_strict_subset(combo, existing) or is_strict_subset(existing, combo)
+                    for existing in tickets
+                ):
+                    if drops is not None:
+                        drops.exposure_cap += 1
+                    rejected_lines.add(_line_signature(combo))
+                    continue
                 if not _within_card_caps(
                     prop_counts,
                     quarter_units,
@@ -1356,14 +1385,56 @@ TICKET_FIELDS = [
     "fair_p",
     "injury_status",
 ]
-#: Dated pre-lock card. Per-ticket CSVs stay on ``TICKET_FIELDS``.
-PRELOCK_CARD_FIELDS = [
-    *TICKET_FIELDS,
+#: Canonical card side. The saved card uses over/under, never more/less.
+def canonical_card_side(side: str) -> str:
+    token = str(side or "").strip().lower()
+    if token in {"more", "over", "higher", "o", "yes"}:
+        return "over"
+    if token in {"less", "under", "lower", "u", "no"}:
+        return "under"
+    return token
+
+
+def ticket_model_probability(values: list[float | None]) -> float | None:
+    """Joint model probability for a ticket, or None when a leg has no model."""
+
+    if not values or any(value is None for value in values):
+        return None
+    joint = 1.0
+    for value in values:
+        joint *= float(value)  # type: ignore[arg-type]
+    return joint
+
+
+#: Canonical dated card schema. ``market`` replaces ``stat_type`` and the side
+#: is ``over``/``under``. ``ticket_model_prob`` repeats the ticket joint.
+CANONICAL_CARD_FIELDS = [
+    "ticket_id",
+    "slate_id",
+    "platform",
+    "player_name",
+    "player_key",
+    "team",
+    "opp",
+    "market",
+    "line",
+    "side",
+    "book_over",
+    "book_under",
+    "leg_odds",
+    "slip_odds",
+    "slip_multiplier",
+    "contract_price",
+    "fair_p",
+    "injury_status",
     "displayed_odds",
     "model_prob",
+    "ticket_model_prob",
     "tier",
     "paper",
 ]
+#: Dated pre-lock card. Per-ticket CSVs stay on ``TICKET_FIELDS``.
+PRELOCK_CARD_FIELDS = CANONICAL_CARD_FIELDS
 
 
 def resolve_slate_date(explicit: str | None, *paths: Path | None) -> str:
@@ -1405,6 +1476,13 @@ def write_dated_card_files(
 
     folder = Path(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
+    for ticket in tickets:
+        if len(ticket) > MAX_LEGS:
+            raise ValueError(
+                f"a ticket may carry at most {MAX_LEGS} legs; "
+                f"got {len(ticket)} (no 5+ leg SGPMAX)"
+            )
+    validate_no_subset_tickets(tickets)
     csv_path = folder / f"hardrock_card_{slate_date}.csv"
     md_path = folder / f"card_{slate_date}.md"
     rows: list[dict[str, object]] = []
@@ -1495,14 +1573,21 @@ def dated_ticket_rows(
     paper: bool,
     tier: str = "",
 ) -> list[dict[str, object]]:
-    """Ticket rows plus the pre-lock price, model, tier, and paper flag."""
+    """Ticket rows on the canonical card schema with the ticket model joint."""
 
     rows = ticket_rows(legs, ticket_id, platform)
+    models: list[float | None] = []
     for row, leg in zip(rows, legs, strict=True):
         odds = displayed_leg_odds(leg)
         model = leg.model_p if leg.model_p is not None else leg.fair_p
+        models.append(None if model is None else float(model))
+        row["market"] = row.pop("stat_type")
+        row["side"] = canonical_card_side(str(row.get("side") or ""))
         row["displayed_odds"] = NO_EVIDENCE if odds is None else odds
         row["model_prob"] = NO_EVIDENCE if model is None else round(float(model), 6)
         row["tier"] = tier
         row["paper"] = "true" if paper else "false"
+    joint = ticket_model_probability(models)
+    for row in rows:
+        row["ticket_model_prob"] = "" if joint is None else round(joint, 6)
     return rows

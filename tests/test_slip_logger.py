@@ -175,7 +175,10 @@ def test_log_slip_writes_and_syncs_both_files(tmp_path: Path, starters: Path) ->
     assert rows[0]["american_odds"] == "-115"
     with card.open(newline="", encoding="utf-8") as handle:
         card_rows = list(csv.DictReader(handle))
-    assert card_rows[0]["stat_type"] == "pass_yds"
+    assert card_rows[0]["market"] == "pass_yds"
+    assert card_rows[0]["side"] == "over"
+    assert "ticket_model_prob" in card_rows[0]
+    assert "stat_type" not in card_rows[0]
     assert card_rows[0]["book_over"] == "-115"
     assert card_rows[0]["book_under"] == ""
     assert card_rows[1]["book_under"] == ""

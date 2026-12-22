@@ -1,14 +1,26 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+from ceminiparlays.closings import MORE_SIDES
 from ceminiparlays.markets import canonical_stat
 from ceminiparlays.names import resolve_player_key
 
 # Hard outs: never priced, always listed as a scratch.
-OUT_STATUSES = {"out", "ir", "inactive", "doubtful", "nfi", "pup", "suspended"}
+# practice-squad is a roster status. It is a hard out, not a soft fade.
+OUT_STATUSES = {
+    "out",
+    "ir",
+    "inactive",
+    "doubtful",
+    "nfi",
+    "pup",
+    "suspended",
+    "practice-squad",
+    "practice squad",
+}
 # Active but flagged: keep the leg, warn the operator, never haircut p silently.
 FLAG_STATUSES = {"q", "questionable", "gtd", "game-time", "limited", "dnp"}
 
@@ -70,6 +82,9 @@ class DistRow:
     median: float
     sigma: float
     family: str
+    #: Regular-season games behind the median and sigma. Zero means the file
+    #: did not carry a ``games`` column; shrinkage then leaves the model alone.
+    games: int = 0
 
 
 def _optional_int(value: str) -> int | None:
@@ -163,6 +178,31 @@ def read_manual_lines(
     return rows
 
 
+def expand_two_way_sides(rows: list[LineRow]) -> list[LineRow]:
+    """Add the under row when a fetch row stores both book prices.
+
+    Fetch writes one row per point and sets ``side`` to ``more``. Compose
+    prices the side on that row. A second row with ``side`` ``less`` lets the
+    under use ``book_under``. A one-sided price stays one row.
+    """
+
+    seen = {
+        (row.player_key, row.team, row.stat_type, row.line, row.side) for row in rows
+    }
+    expanded = list(rows)
+    for row in rows:
+        if row.side not in MORE_SIDES:
+            continue
+        if row.book_over is None or row.book_under is None:
+            continue
+        key = (row.player_key, row.team, row.stat_type, row.line, "less")
+        if key in seen:
+            continue
+        expanded.append(replace(row, side="less"))
+        seen.add(key)
+    return expanded
+
+
 def read_games(path: Path) -> list[GameRow]:
     """Read a slate games file (the ``slate`` input)."""
 
@@ -208,6 +248,7 @@ def read_distributions(
                 median=float(raw["median"]),
                 sigma=float(raw.get("sd", raw.get("sigma", 0.0))),
                 family=raw.get("family", ""),
+                games=_optional_int(raw.get("games", "")) or 0,
             )
     return out
 

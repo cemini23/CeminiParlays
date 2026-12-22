@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ceminiparlays.card_sync import sync_named_files
-from ceminiparlays.compose import TICKET_FIELDS
+from ceminiparlays.compose import canonical_card_side
 from ceminiparlays.inactive_gate import load_scratches
 from ceminiparlays.io import write_csv
 from ceminiparlays.markets import is_td_market
@@ -30,9 +30,28 @@ from ceminiparlays.sunday_card import norm_name
 
 PLATFORM = "hardrock"
 DEFAULT_TICKET_ID = "MANUAL-1"
-#: The slip card keeps ``stat_type`` and also writes ``market`` so grade does
-#: not guess an Underdog stat.
-SLIP_CARD_FIELDS = [*TICKET_FIELDS, "market"]
+#: Canonical slip card columns: ``market`` and over/under sides.
+SLIP_CARD_FIELDS = [
+    "ticket_id",
+    "slate_id",
+    "platform",
+    "player_name",
+    "player_key",
+    "team",
+    "opp",
+    "market",
+    "line",
+    "side",
+    "book_over",
+    "book_under",
+    "leg_odds",
+    "slip_odds",
+    "slip_multiplier",
+    "contract_price",
+    "fair_p",
+    "injury_status",
+    "ticket_model_prob",
+]
 _ACTIVE_COLUMNS = ("player", "player_name", "starter", "name")
 #: Pipe-separated order for ``--leg`` and the interactive prompt.
 LEG_FIELDS = ("player", "market", "side", "line", "book_american_odds", "stake")
@@ -337,9 +356,9 @@ def _card_rows(legs: list[SlipLeg], slate_date: str, platform: str) -> list[dict
                 "player_key": fold_name(leg.player),
                 "team": "",
                 "opp": "",
-                "stat_type": leg.market,
+                "market": leg.market,
                 "line": f"{leg.line:.2f}",
-                "side": leg.side,
+                "side": canonical_card_side(leg.side),
                 "book_over": price if leg.side == "over" else "",
                 "book_under": price if leg.side == "under" else "",
                 "leg_odds": price,
@@ -348,7 +367,7 @@ def _card_rows(legs: list[SlipLeg], slate_date: str, platform: str) -> list[dict
                 "contract_price": "",
                 "fair_p": "",
                 "injury_status": "",
-                "market": leg.market,
+                "ticket_model_prob": "",
             }
         )
     return rows

@@ -1,17 +1,17 @@
-ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status
-core-001,2026-12-13,hardrock,Kyren Williams,kyren_williams,LAR,SF,rush_yds,22.5,more,,,-120,,,,0.624169,
-core-002,2026-12-13,hardrock,Ashton Jeanty,ashton_jeanty,LV,LAC,rec_yds,25.5,more,,,-120,,,,0.614791,
-core-002,2026-12-13,hardrock,Chris Bell,chris_bell,MIA,CHI,receptions,1.5,less,,,140,,,,0.476840,
-core-003,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,receptions,2.5,less,,,115,,,,0.531812,
-core-003,2026-12-13,hardrock,Darnell Mooney,darnell_mooney,NYG,SEA,rec_yds,15.5,less,,,-115,,,,0.589123,
-core-004,2026-12-13,hardrock,Konata Mumpfield,konata_mumpfield,LAR,SF,receptions,3.5,less,,,-110,,,,0.575000,
-core-004,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,rec_yds,21.5,less,,,-115,,,,0.584234,
-core-004,2026-12-13,hardrock,Juwan Johnson,juwan_johnson,NO,CAR,rec_yds,14.5,more,,,-115,,,,0.583344,
-lotto-1,2026-12-13,hardrock,Kyle Monangai,kyle_monangai,CHI,MIA,anytime_td,,more,,,-230,,,,0.381180,
-lotto-1,2026-12-13,hardrock,Chuba Hubbard,chuba_hubbard,CAR,NO,anytime_td,,more,,,-210,,,,0.335088,
-lotto-1,2026-12-13,hardrock,Bijan Robinson,bijan_robinson,ATL,CLE,anytime_td,,more,,,-155,,,,0.307096,
-lotto-1,2026-12-13,hardrock,Kenneth Walker III,kenneth_walker,KC,CIN,anytime_td,,more,,,-195,,,,0.295406,
-lotto-2,2026-12-13,hardrock,Kyren Williams,kyren_williams,LAR,SF,rush_yds,22.5,more,,,-120,,,,0.624169,
-lotto-2,2026-12-13,hardrock,Ashton Jeanty,ashton_jeanty,LV,LAC,rec_yds,25.5,more,,,-120,,,,0.614791,
-lotto-2,2026-12-13,hardrock,Chris Bell,chris_bell,MIA,CHI,receptions,1.5,less,,,140,,,,0.476840,
-lotto-2,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,receptions,2.5,less,,,115,,,,0.531812,
+ticket_id,slate_id,platform,player_name,player_key,team,opp,market,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status,displayed_odds,model_prob,ticket_model_prob,tier,paper
+core-001,2026-12-13,hardrock,Kyren Williams,kyren_williams,LAR,SF,rush_yds,22.5,over,,,-120,,,,0.624169,,-120,0.624169,0.624169,core,false
+core-002,2026-12-13,hardrock,Ashton Jeanty,ashton_jeanty,LV,LAC,rec_yds,25.5,over,,,-120,,,,0.614791,,-120,0.614791,0.293157,core,false
+core-002,2026-12-13,hardrock,Chris Bell,chris_bell,MIA,CHI,receptions,1.5,under,,,140,,,,0.476840,,140,0.476840,0.293157,core,false
+core-003,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,receptions,2.5,under,,,115,,,,0.531812,,115,0.531812,0.313303,core,false
+core-003,2026-12-13,hardrock,Darnell Mooney,darnell_mooney,NYG,SEA,rec_yds,15.5,under,,,-115,,,,0.589123,,-115,0.589123,0.313303,core,false
+core-004,2026-12-13,hardrock,Konata Mumpfield,konata_mumpfield,LAR,SF,receptions,3.5,under,,,-110,,,,0.575000,,-110,0.575000,0.195965,core,false
+core-004,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,rec_yds,21.5,under,,,-115,,,,0.584234,,-115,0.584234,0.195965,core,false
+core-004,2026-12-13,hardrock,Juwan Johnson,juwan_johnson,NO,CAR,rec_yds,14.5,over,,,-115,,,,0.583344,,-115,0.583344,0.195965,core,false
+lotto-1,2026-12-13,hardrock,Kyle Monangai,kyle_monangai,CHI,MIA,anytime_td,,over,,,-230,,,,0.381180,,-230,0.381180,0.011587,lotto,false
+lotto-1,2026-12-13,hardrock,Chuba Hubbard,chuba_hubbard,CAR,NO,anytime_td,,over,,,-210,,,,0.335088,,-210,0.335088,0.011587,lotto,false
+lotto-1,2026-12-13,hardrock,Bijan Robinson,bijan_robinson,ATL,CLE,anytime_td,,over,,,-155,,,,0.307096,,-155,0.307096,0.011587,lotto,false
+lotto-1,2026-12-13,hardrock,Kenneth Walker III,kenneth_walker,KC,CIN,anytime_td,,over,,,-195,,,,0.295406,,-195,0.295406,0.011587,lotto,false
+lotto-2,2026-12-13,hardrock,Kyren Williams,kyren_williams,LAR,SF,rush_yds,22.5,over,,,-120,,,,0.624169,,-120,0.624169,0.097311,lotto,false
+lotto-2,2026-12-13,hardrock,Ashton Jeanty,ashton_jeanty,LV,LAC,rec_yds,25.5,over,,,-120,,,,0.614791,,-120,0.614791,0.097311,lotto,false
+lotto-2,2026-12-13,hardrock,Chris Bell,chris_bell,MIA,CHI,receptions,1.5,under,,,140,,,,0.476840,,140,0.476840,0.097311,lotto,false
+lotto-2,2026-12-13,hardrock,Sione Vaki,sione_vaki,DET,TEN,receptions,2.5,under,,,115,,,,0.531812,,115,0.531812,0.097311,lotto,false

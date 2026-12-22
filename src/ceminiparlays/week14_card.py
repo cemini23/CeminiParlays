@@ -22,9 +22,11 @@ from ceminiparlays.card_sync import default_sync_roots, sync_named_files
 from ceminiparlays.compose import (
     PRELOCK_CARD_FIELDS,
     TICKET_FIELDS,
+    canonical_card_side,
     compose_tickets,
     displayed_leg_odds,
     prelock_record,
+    ticket_model_probability,
 )
 from ceminiparlays.environment import (
     read_environment,
@@ -559,10 +561,12 @@ def prelock_legs(tickets: list[CardTicket]) -> list[dict[str, object]]:
 
 
 def prelock_card_rows(tickets: list[CardTicket]) -> list[dict[str, object]]:
-    """Dated Hard Rock rows. They carry the price, model, tier, and paper flag."""
+    """Canonical Hard Rock card rows with the ticket-level joint model P."""
 
     rows: list[dict[str, object]] = []
     for ticket in tickets:
+        joint = ticket_model_probability([leg.model_p for leg in ticket.legs])
+        joint_cell = "" if joint is None else f"{joint:.6f}"
         for leg in ticket.legs:
             rows.append(
                 {
@@ -573,9 +577,9 @@ def prelock_card_rows(tickets: list[CardTicket]) -> list[dict[str, object]]:
                     "player_key": leg.player_key,
                     "team": leg.team,
                     "opp": leg.opp,
-                    "stat_type": leg.market,
+                    "market": leg.market,
                     "line": "" if leg.line is None else leg.line,
-                    "side": leg.side,
+                    "side": canonical_card_side(leg.side),
                     "book_over": "",
                     "book_under": "",
                     "leg_odds": leg.odds,
@@ -586,6 +590,7 @@ def prelock_card_rows(tickets: list[CardTicket]) -> list[dict[str, object]]:
                     "injury_status": leg.injury_status,
                     "displayed_odds": leg.odds,
                     "model_prob": f"{leg.model_p:.6f}",
+                    "ticket_model_prob": joint_cell,
                     "tier": ticket.tier,
                     "paper": "false",
                 }

@@ -3,8 +3,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date, datetime, timezone
 from math import isnan
 from pathlib import Path
@@ -43,6 +44,7 @@ from ceminiparlays.compose import (
     FilterDrops,
     compose_tickets,
     concentration_warnings,
+    displayed_leg_odds,
     drop_unavailable_first_td,
     estimate_multiplier,
     exposure_report,
@@ -59,6 +61,24 @@ from ceminiparlays.compose import (
     tally_scratch_inactive,
     ticket_rows,
     write_dated_card_files,
+)
+from ceminiparlays.names import fold_name
+from ceminiparlays.pricing.composer import (
+    ComposerTicket,
+    TicketSubsetError,
+    select_tickets as select_sharp_tickets,
+    validate_no_subset_tickets,
+)
+from ceminiparlays.pricing.devig import (
+    SHARP_BOOKS,
+    BookQuote as SharpBookQuote,
+    PricingConfig,
+    canonical_book,
+    ingest_odds_api_events,
+    load_qb_backup_teams,
+    parse_scheme_md,
+    price_market_leg,
+    scheme_edge_for,
 )
 from ceminiparlays.diff import (
     ACCEPTED,
@@ -148,7 +168,7 @@ from ceminiparlays.slip_screen import (
 )
 from ceminiparlays.io import read_distributions, read_games, read_manual_lines, write_csv
 from ceminiparlays.kelly import stake_dollars
-from ceminiparlays.markets import AUTO_MARKETS, parse_markets
+from ceminiparlays.markets import AUTO_MARKETS, canonical_stat, parse_markets
 from ceminiparlays.odds_api import (
     DEFAULT_REGIONS,
     STAT_TO_MARKET,
@@ -325,7 +345,7 @@ def _add_rank_options(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="In-app American parlay/SGP price, e.g. +260 or -120",
     )
-    parser.add_argument("--devig-method", default="power", choices=["power", "multiplicative", "additive"])
+    parser.add_argument("--devig-method", default="power", choices=["power", "shin", "probit", "multiplicative", "additive"])
     parser.add_argument("--max-slips", type=int, default=25)
     parser.add_argument("--allow-large-enum", action="store_true")
     parser.add_argument("--allow-integer-lines", action="store_true")
@@ -586,7 +606,7 @@ def build_parser() -> argparse.ArgumentParser:
     devig = sub.add_parser("devig", help="De-vig a two-way American market")
     devig.add_argument("--over", type=int, required=True)
     devig.add_argument("--under", type=int, required=True)
-    devig.add_argument("--method", default="power", choices=["power", "multiplicative", "additive"])
+    devig.add_argument("--method", default="power", choices=["power", "shin", "probit", "multiplicative", "additive"])
 
     compare = sub.add_parser(
         "compare",
@@ -597,7 +617,7 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--platform", required=True, choices=["prizepicks", "underdog"])
     compare.add_argument("--legs", type=int, required=True, choices=[2, 3, 4, 5, 6, 7, 8])
     compare.add_argument("--mode", default="standard", choices=["standard", "power", "flex"])
-    compare.add_argument("--method", default="power", choices=["power", "multiplicative", "additive"])
+    compare.add_argument("--method", default="power", choices=["power", "shin", "probit", "multiplicative", "additive"])
     compare.add_argument("--side", default="over", choices=["over", "under"])
     compare.add_argument("--displayed-multiplier", type=float, default=None)
 
@@ -980,6 +1000,62 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     compose.add_argument(
+        "--paper-test",
+        action="store_true",
+        dest="paper",
+        help="Alias of --paper and the explicit opt-in to fill negative-EV paper tickets.",
+    )
+    compose.add_argument(
+        "--boost-pct",
+        type=float,
+        default=None,
+        help=(
+            "Enable the promo optimizer with a Hard Rock profit boost. The boost "
+            "applies to net profit only: return = stake + stake*(decimal-1)*(1+boost/100)."
+        ),
+    )
+    compose.add_argument(
+        "--max-boost-stake",
+        type=float,
+        default=None,
+        help="Maximum stake on the boosted ticket, e.g. 5.00 or 10.00.",
+    )
+    compose.add_argument(
+        "--sharp-min-ticket-ev",
+        type=float,
+        default=0.03,
+        help="Minimum combined ticket EV against sharp no-vig consensus (default +3.0%%).",
+    )
+    compose.add_argument(
+        "--multi-book",
+        type=Path,
+        default=None,
+        help="Odds API JSON payload with multiple books and alternate lines.",
+    )
+    compose.add_argument(
+        "--market-anchored",
+        action="store_true",
+        help="Use the sharp-market-anchored pricing engine and disciplined NO_BET composer.",
+    )
+    compose.add_argument(
+        "--qb-starters",
+        type=Path,
+        default=None,
+        help="qb_starters_DATE.csv used by the backup-QB WR/TE over veto.",
+    )
+    compose.add_argument(
+        "--scheme-md",
+        type=Path,
+        default=None,
+        help="Slate Desk scheme.md for bounded primary-starter tie-breakers.",
+    )
+    compose.add_argument(
+        "--tier",
+        choices=["core", "lotto"],
+        default=None,
+        help="Ticket tier for the sharp composer. Core is 2-3 legs; lotto is at most 4.",
+    )
+    compose.add_argument(
         "--live-strict",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -1091,7 +1167,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compose.add_argument("--ticket-id", default=None)
     compose.add_argument("--mode", default="standard", choices=["standard", "power"])
-    compose.add_argument("--devig-method", default="power", choices=["power", "multiplicative", "additive"])
+    compose.add_argument("--devig-method", default="power", choices=["power", "shin", "probit", "multiplicative", "additive"])
     compose.add_argument(
         "--min-edge",
         type=float,
@@ -2501,6 +2577,104 @@ def _write_card_json(out_dir: Path, payload: dict[str, object]) -> Path:
     return path
 
 
+def _anchor_quote_index(
+    lines: list,
+    multi_book_path: Path | None = None,
+) -> dict[tuple[str, str, float], list[SharpBookQuote]]:
+    """Build ``(player_key, market, line) -> book quotes`` from lines + JSON."""
+
+    index: dict[tuple[str, str, float], list[SharpBookQuote]] = {}
+    seen: set[tuple[str, str, float, str, bool]] = set()
+    for row in lines:
+        try:
+            line_value = float(row.line)
+        except (TypeError, ValueError):
+            continue
+        if line_value != line_value:
+            continue
+        if row.book_over is None or row.book_under is None:
+            continue
+        player_key = row.player_key or fold_name(row.player_name)
+        market = canonical_stat(row.stat_type)
+        book = canonical_book(row.platform or "hardrock")
+        key = (player_key, market, round(line_value, 3))
+        dedupe = (*key, book, False)
+        if dedupe in seen:
+            continue
+        seen.add(dedupe)
+        index.setdefault(key, []).append(
+            SharpBookQuote(
+                book=book,
+                odds_over=row.book_over,
+                odds_under=row.book_under,
+                line=line_value,
+                is_sharp=book in SHARP_BOOKS,
+                is_target=book == "hardrock",
+                player=row.player_name,
+                market=market,
+            )
+        )
+    if multi_book_path is not None:
+        path = Path(multi_book_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"multi-book payload missing: {path}")
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        skipped: list[str] = []
+        for quote in ingest_odds_api_events(payload, skipped=skipped):
+            if quote.line is None:
+                continue
+            line_value = round(float(quote.line), 3)
+            key = (quote.player_key, quote.market, line_value)
+            dedupe = (*key, quote.book, quote.alternate)
+            if dedupe in seen:
+                continue
+            seen.add(dedupe)
+            index.setdefault(key, []).append(
+                SharpBookQuote(
+                    book=quote.book,
+                    odds_over=quote.odds_over,
+                    odds_under=quote.odds_under,
+                    line=float(quote.line),
+                    is_sharp=quote.is_sharp,
+                    is_target=quote.is_target,
+                    player=quote.player_name,
+                    market=quote.market,
+                    alternate=quote.alternate,
+                )
+            )
+        for note in skipped:
+            print(note)
+    return index
+
+
+def _anchor_scheme_leads(args: argparse.Namespace, env_path: Path | None) -> list:
+    explicit = getattr(args, "scheme_md", None)
+    candidates = [Path(explicit)] if explicit is not None else []
+    if env_path is not None:
+        candidates.append(Path(env_path).parent / "scheme.md")
+    candidates.append(Path(getattr(args, "lines", "")).parent / "scheme.md")
+    for path in candidates:
+        if path.is_file():
+            return parse_scheme_md(path.read_text(encoding="utf-8"))
+    return []
+
+
+def _anchor_qb_backups(args: argparse.Namespace, env_path: Path | None) -> dict[str, bool]:
+    explicit = getattr(args, "qb_starters", None)
+    if explicit is not None:
+        return load_qb_backup_teams(explicit)
+    for candidate in (env_path, getattr(args, "lines", None)):
+        if candidate is None:
+            continue
+        match = re.search(r"\d{4}-\d{2}-\d{2}", str(candidate))
+        if not match:
+            continue
+        path = Path(candidate).parent / f"qb_starters_{match.group(0)}.csv"
+        if path.is_file():
+            return load_qb_backup_teams(path)
+    return {}
+
+
 def _cmd_compose(args: argparse.Namespace) -> int:
     _print_jev_route(args)
     _print_command_flags(
@@ -2563,6 +2737,7 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"late-active file missing: {late_path}")
 
     lines = read_manual_lines(args.lines, strict=strict)
+    all_lines_for_anchor = list(lines)
     lines = [
         row
         for row in lines
@@ -2773,27 +2948,201 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                 f"  dropped {leg.line.player_name}: {reason} "
                 f"{leg.line.stat_type}"
             )
+    anchor_mode = (
+        getattr(args, "boost_pct", None) is not None
+        or getattr(args, "multi_book", None) is not None
+        or bool(getattr(args, "market_anchored", False))
+    )
+    anchor_tickets: list[list[object]] | None = None
+    anchor_ticket_info: ComposerTicket | None = None
+    anchor_result = None
+    boost_pct = float(getattr(args, "boost_pct", 0.0) or 0.0)
+    if anchor_mode:
+        quote_index = _anchor_quote_index(
+            all_lines_for_anchor, getattr(args, "multi_book", None)
+        )
+        qb_backups = _anchor_qb_backups(args, env_path)
+        scheme_leads = _anchor_scheme_leads(args, env_path)
+        candidates: list[dict[str, object]] = []
+        rejected_count = 0
+        for leg in live:
+            odds = displayed_leg_odds(leg)
+            if odds is None:
+                odds = leg.line.leg_odds
+            p_diy = leg.model_p if leg.model_p is not None else leg.fair_p
+            if odds is None or p_diy is None:
+                rejected_count += 1
+                continue
+            line_value = None if isnan(float(leg.line.line)) else float(leg.line.line)
+            player_key = leg.line.player_key or fold_name(leg.line.player_name)
+            key_line = round(line_value, 3) if line_value is not None else None
+            quotes = quote_index.get((player_key, leg.line.stat_type, key_line), [])
+            scheme_edge = scheme_edge_for(
+                scheme_leads,
+                player_name=leg.line.player_name,
+                market=leg.line.stat_type,
+                side=leg.line.side,
+            )
+            decision = price_market_leg(
+                p_diy=float(p_diy),
+                target_odds=int(odds),
+                quotes=quotes,
+                side=leg.line.side,
+                line=line_value,
+                market=leg.line.stat_type,
+                player_name=leg.line.player_name,
+                qb_is_backup=qb_backups.get(leg.line.team, False),
+                scheme_edge=scheme_edge,
+                config=PricingConfig(devig_method="dual"),
+            )
+            if not decision.approved:
+                rejected_count += 1
+                print(
+                    "SHARP_FILTER "
+                    f"{leg.line.player_name} {leg.line.stat_type} {leg.line.side} "
+                    f"{leg.line.line} rejected={','.join(decision.reasons)}"
+                )
+                continue
+            candidates.append(
+                {
+                    "player_name": leg.line.player_name,
+                    "player_key": leg.line.player_key,
+                    "team": leg.line.team,
+                    "opp": leg.line.opponent,
+                    "market": leg.line.stat_type,
+                    "side": decision.side,
+                    "line": line_value,
+                    "odds": int(odds),
+                    "p_sharp_novig": decision.p_sharp_novig,
+                    "p_final": decision.p_final,
+                    "p_diy": p_diy,
+                    "approved": decision.approved,
+                    "n_sharp_books": decision.n_sharp_books,
+                    "width_cents": decision.width_cents,
+                    "decision": decision,
+                    "source_leg": leg,
+                }
+            )
+        print(f"SHARP_CONSENSUS candidates={len(candidates)} rejected={rejected_count}")
+        tier = getattr(args, "tier", None) or ("lotto" if 4 in sizes else "core")
+        if boost_pct > 0.0:
+            requested_tickets = 1
+        bankroll_value = getattr(args, "bankroll", None)
+        selection_stake = (
+            float(bankroll_value)
+            if bankroll_value not in (None, 0)
+            else float(getattr(args, "max_boost_stake", None) or 1.0)
+        )
+        anchor_result = select_sharp_tickets(
+            candidates,
+            n_tickets=requested_tickets,
+            boost_pct=boost_pct,
+            max_boost_stake=getattr(args, "max_boost_stake", None),
+            stake=selection_stake,
+            min_ticket_ev=float(getattr(args, "sharp_min_ticket_ev", 0.03) or 0.03),
+            allow_paper_fill=paper_card,
+            max_leg_exposure=getattr(args, "max_leg_exposure", None),
+            sizes=tuple(sizes),
+            tier=tier,
+        )
+        print(anchor_result.message)
+        if anchor_result.no_bet and not anchor_result.paper:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            slate_date = resolve_slate_date(
+                getattr(args, "slate_date", None), env_path, getattr(args, "lines", None)
+            )
+            payload = _compose_card_payload(
+                captured_at=captured_at,
+                platform=platform,
+                reason="no-bet",
+                edge_gate="na",
+                min_edge=getattr(args, "min_edge", DEFAULT_MIN_EDGE),
+                tickets=[],
+                slips={},
+                dropped=dropped,
+                off_card_rows=off_card,
+                stake_by_ticket={},
+                stake_rule=_stake_rule(getattr(args, "bankroll", None)),
+                bankroll=getattr(args, "bankroll", None),
+            )
+            json_path = _write_card_json(out_dir, payload)
+            (out_dir / "card.txt").write_text(
+                f"{anchor_result.message}\n{STANDARD_DISCLAIMER}\n", encoding="utf-8"
+            )
+            write_dated_card_files(
+                out_dir,
+                slate_date,
+                [],
+                f"# NO BET / PASS\n\n{anchor_result.message}\n",
+                platform,
+                paper=paper_card,
+            )
+            print(f"wrote {json_path}")
+            print(f"wrote {out_dir / 'card.txt'}")
+            print("do not submit — type every ticket in-app")
+            return 0
+        anchor_tickets = []
+        for ticket in anchor_result.tickets:
+            legs_out = []
+            for candidate in ticket.legs:
+                source = candidate["source_leg"]
+                p_final = candidate["p_final"]
+                p_sharp = candidate["p_sharp_novig"]
+                edge = (
+                    None
+                    if p_final is None or p_sharp is None
+                    else float(p_final) - float(p_sharp)
+                )
+                legs_out.append(
+                    replace(
+                        source,
+                        fair_p=float(p_final) if p_final is not None else source.fair_p,
+                        model_p=float(p_final) if p_final is not None else source.model_p,
+                        market_implied_p=float(p_sharp) if p_sharp is not None else None,
+                        prop_edge=edge,
+                        edge=edge if edge is not None else source.edge,
+                    )
+                )
+            anchor_tickets.append(legs_out)
+        try:
+            validate_no_subset_tickets(anchor_tickets)
+        except TicketSubsetError as exc:
+            print(str(exc))
+            return 2
+        if boost_pct > 0.0 and anchor_result.tickets:
+            anchor_ticket_info = anchor_result.tickets[0]
+            print(
+                "BOOSTED_TICKET "
+                f"stake={anchor_ticket_info.stake} "
+                f"decimal={anchor_ticket_info.decimal_odds:.4f} "
+                f"effective_decimal={anchor_ticket_info.effective_decimal:.4f} "
+                f"return={anchor_ticket_info.boosted_return}"
+            )
+
     per_leg_cap = 1 if live_strict else int(getattr(args, "max_tickets_per_leg", 1) or 1)
     reuse_cap = int(getattr(args, "max_leg_reuse", 2) or 2)
     if per_leg_cap > reuse_cap:
         reuse_cap = per_leg_cap
-    tickets = compose_tickets(
-        live,
-        n_tickets=compose_limit,
-        sizes=sizes,
-        min_odds=min_odds,
-        max_odds=max_odds,
-        markets=market_filter,
-        environment=environment,
-        max_legs_per_market=max_legs_per_market,
-        allow_high_receiving=bool(getattr(args, "allow_rec_line", False)),
-        max_leg_reuse=reuse_cap,
-        allow_bench_blowout=bool(getattr(args, "allow_bench_blowout", False)),
-        drops=drops,
-        max_tickets_per_leg=per_leg_cap,
-    )
+    if anchor_tickets is not None:
+        tickets = anchor_tickets
+    else:
+        tickets = compose_tickets(
+            live,
+            n_tickets=compose_limit,
+            sizes=sizes,
+            min_odds=min_odds,
+            max_odds=max_odds,
+            markets=market_filter,
+            environment=environment,
+            max_legs_per_market=max_legs_per_market,
+            allow_high_receiving=bool(getattr(args, "allow_rec_line", False)),
+            max_leg_reuse=reuse_cap,
+            allow_bench_blowout=bool(getattr(args, "allow_bench_blowout", False)),
+            drops=drops,
+            max_tickets_per_leg=per_leg_cap,
+        )
     dupes = multi_leg_duplicates(tickets)
-    if per_leg_cap <= 1 and dupes:
+    if not anchor_mode and per_leg_cap <= 1 and dupes:
         print(f"composed={len(tickets)} requested={requested_tickets} out={out_dir}")
         for item in dupes:
             print(f"DUPLICATE_LEG {item}")
@@ -2854,6 +3203,16 @@ def _cmd_compose(args: argparse.Namespace) -> int:
         stake_by_ticket[index] = (
             None if bankroll is None else stake_dollars(bankroll, slip.kelly)
         )
+    if anchor_ticket_info is not None:
+        max_boost = getattr(args, "max_boost_stake", None)
+        if max_boost is not None and float(max_boost) > 0.0:
+            for index in list(stake_by_ticket):
+                current = stake_by_ticket.get(index)
+                stake_by_ticket[index] = (
+                    min(float(current), float(max_boost))
+                    if current is not None
+                    else float(max_boost)
+                )
     for line in exposure_report(tickets, stake_by_ticket):
         print(line)
     exposure_cap = getattr(args, "max_leg_exposure", None)
@@ -2897,16 +3256,22 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     # not fail the run: with no projection feed the honest output is a loud
     # flag, not a permanent null card.
     card_legs = [leg for ticket in tickets for leg in ticket]
-    edge_fails = edge_failures(card_legs, min_edge)
-    weak_fails = [(leg, token) for leg, token in edge_fails if token == "weak-edge"]
-    if weak_fails:
-        edge_gate = "fail"
-    elif edge_fails:
-        edge_gate = "no-model"
-    elif live:
-        edge_gate = "pass"
+    if anchor_mode:
+        edge_fails = []
+        weak_fails = []
+        edge_gate = "pass" if tickets else "na"
     else:
-        edge_gate = "na"
+        edge_fails = edge_failures(card_legs, min_edge)
+        weak_fails = [(leg, token) for leg, token in edge_fails if token == "weak-edge"]
+    if not anchor_mode:
+        if weak_fails:
+            edge_gate = "fail"
+        elif edge_fails:
+            edge_gate = "no-model"
+        elif live:
+            edge_gate = "pass"
+        else:
+            edge_gate = "na"
     for leg, token in edge_fails:
         shown = "na" if leg.prop_edge is None else f"{leg.prop_edge:+.4f}"
         print(

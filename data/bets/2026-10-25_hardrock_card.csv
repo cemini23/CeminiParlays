@@ -1,0 +1,11 @@
+ticket_id,tier,leg_num,game_id,kick_et,player_name,gsis_id,team,opp,market,side,line,book_american_odds,model_prob,tax_adj_ev,ticket_stake_usd,t90_flag
+1,B,1,2026_07_GB_DET,4:25 PM ET,Jahmyr Gibbs,00-0039139,DET,GB,receptions_q4,over,1.5,170,0.500381,1.071918,2.00,scheme lean
+1,B,2,2026_07_GB_DET,4:25 PM ET,Josh Jacobs,00-0035700,GB,DET,rec_yds,over,9.5,-115,0.887980,1.071918,2.00,scheme lean
+2,B,1,2026_07_TB_CAR,1:00 PM ET,Sean Tucker,00-0038951,TB,CAR,rush_yds,over,7.5,-115,0.976177,0.825026,4.00,scheme lean
+3,B,1,2026_07_PIT_NO,9:30 AM ET,Rico Dowdle,00-0036139,PIT,NO,rush_yds,over,28.5,-120,0.994917,0.824015,4.00,Q confirm at inactives; scheme lean
+4,B,1,2026_07_SF_ATL,1:00 PM ET,Christian McCaffrey,00-0033280,SF,ATL,rush_yds,over,54.5,-115,0.946460,0.769468,4.00,scheme lean
+5,B,1,2026_07_CLE_TEN,1:00 PM ET,Tony Pollard,00-0035261,TEN,CLE,receptions_q4,over,0.5,165,0.588326,0.559063,2.00,none
+6,B,1,2026_07_NYG_HOU,1:00 PM ET,Tyrone Tracy Jr.,00-0039384,NYG,HOU,receptions_q4,over,0.5,130,0.622220,0.431106,2.00,roof TBD confirm at T-90
+7,B,1,2026_07_DEN_ARI,4:05 PM ET,Tyler Allgeier,00-0037263,ARI,DEN,receptions_q4,under,0.5,-125,0.784139,0.411450,2.64,roof TBD confirm at T-90
+8,B,1,2026_07_MIA_NYJ,1:00 PM ET,Jaylen Wright,00-0039874,MIA,NYJ,rush_yds,over,15.5,-115,0.749301,0.400868,2.36,scheme lean
+9,B,1,2026_07_IND_MIN,1:00 PM ET,Jonathan Taylor,00-0036223,IND,MIN,receptions_q4,under,0.5,-105,0.689890,0.346928,2.00,none

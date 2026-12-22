@@ -1,15 +1,15 @@
-ticket_id,slate_id,platform,player_name,player_key,team,opp,stat_type,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status,displayed_odds,model_prob,tier,paper
-HR15-1,2026-12-20,hardrock,Jakobi Meyers,jakobi_meyers,JAX,HOU,rec_yds,30.5,more,-115,-115,-115,,,,0.625542,,-115,0.625542,core,false
-HR15-1,2026-12-20,hardrock,Chris Bell,chris_bell,MIA,GB,receptions,2.5,less,105,-130,-130,,,,0.656314,,-130,0.656314,core,false
-HR15-2,2026-12-20,hardrock,Tony Pollard,tony_pollard,TEN,IND,rec_yds,19.5,less,-115,-115,-115,,,,0.615502,,-115,0.615502,core,false
-HR15-2,2026-12-20,hardrock,Javonte Williams,javonte_williams,DAL,LAR,rec_yds,10.5,more,-120,-110,-120,,,,0.610909,,-120,0.610909,core,false
-HR15-3,2026-12-20,hardrock,Konata Mumpfield,konata_mumpfield,LAR,DAL,receptions,3.5,less,-120,-110,-110,,,,0.580878,,-110,0.580878,core,false
-HR15-3,2026-12-20,hardrock,Ashton Jeanty,ashton_jeanty,LV,DEN,rec_yds,28.5,more,-120,-110,-120,,,,0.603231,,-120,0.603231,core,false
-HR15-4,2026-12-20,hardrock,Kevin Coleman Jr.,kevin_coleman,MIA,GB,receptions,1.5,less,-130,100,100,,,,0.550977,,100,0.550977,core,false
-HR15-4,2026-12-20,hardrock,Tre Tucker,tre_tucker,LV,DEN,receptions,2.5,more,110,-140,110,,,,0.528951,,110,0.528951,core,false
-HR15-5,2026-12-20,hardrock,Kayshon Boutte,kayshon_boutte,HOU,JAX,rec_yds,12.5,more,-120,-110,-120,,,,0.594591,,-120,0.594591,lotto,false
-HR15-5,2026-12-20,hardrock,Cam Ward,cam_ward,TEN,IND,rush_yds,16.5,less,-120,-110,-110,,,,0.571733,,-110,0.571733,lotto,false
-HR15-5,2026-12-20,hardrock,Tommy Tremble,tommy_tremble,CAR,CIN,rec_yds,42.5,less,-115,-115,-115,,,,0.580922,,-115,0.580922,lotto,false
-HR15-6,2026-12-20,hardrock,Josh Cuevas,josh_cuevas,BAL,PIT,rec_yds,12.5,more,-110,-120,-110,,,,0.569607,,-110,0.569607,lotto,false
-HR15-6,2026-12-20,hardrock,Evan Engram,evan_engram,DEN,LV,receptions,2.5,less,130,-170,-170,,,,0.680388,,-170,0.680388,lotto,false
-HR15-6,2026-12-20,hardrock,Chris Godwin,chris_godwin,TB,NO,rec_yds,23.5,more,-120,-110,-120,,,,0.587996,,-120,0.587996,lotto,false
+ticket_id,slate_id,platform,player_name,player_key,team,opp,market,line,side,book_over,book_under,leg_odds,slip_odds,slip_multiplier,contract_price,fair_p,injury_status,displayed_odds,model_prob,ticket_model_prob,tier,paper
+HR15-1,2026-12-20,hardrock,Jakobi Meyers,jakobi_meyers,JAX,HOU,rec_yds,30.5,over,-115,-115,-115,,,,0.625542,,-115,0.625542,0.410552,core,false
+HR15-1,2026-12-20,hardrock,Chris Bell,chris_bell,MIA,GB,receptions,2.5,under,105,-130,-130,,,,0.656314,,-130,0.656314,0.410552,core,false
+HR15-2,2026-12-20,hardrock,Tony Pollard,tony_pollard,TEN,IND,rec_yds,19.5,under,-115,-115,-115,,,,0.615502,,-115,0.615502,0.376016,core,false
+HR15-2,2026-12-20,hardrock,Javonte Williams,javonte_williams,DAL,LAR,rec_yds,10.5,over,-120,-110,-120,,,,0.610909,,-120,0.610909,0.376016,core,false
+HR15-3,2026-12-20,hardrock,Konata Mumpfield,konata_mumpfield,LAR,DAL,receptions,3.5,under,-120,-110,-110,,,,0.580878,,-110,0.580878,0.350404,core,false
+HR15-3,2026-12-20,hardrock,Ashton Jeanty,ashton_jeanty,LV,DEN,rec_yds,28.5,over,-120,-110,-120,,,,0.603231,,-120,0.603231,0.350404,core,false
+HR15-4,2026-12-20,hardrock,Kevin Coleman Jr.,kevin_coleman,MIA,GB,receptions,1.5,under,-130,100,100,,,,0.550977,,100,0.550977,0.291440,core,false
+HR15-4,2026-12-20,hardrock,Tre Tucker,tre_tucker,LV,DEN,receptions,2.5,over,110,-140,110,,,,0.528951,,110,0.528951,0.291440,core,false
+HR15-5,2026-12-20,hardrock,Kayshon Boutte,kayshon_boutte,HOU,JAX,rec_yds,12.5,over,-120,-110,-120,,,,0.594591,,-120,0.594591,0.197483,lotto,false
+HR15-5,2026-12-20,hardrock,Cam Ward,cam_ward,TEN,IND,rush_yds,16.5,under,-120,-110,-110,,,,0.571733,,-110,0.571733,0.197483,lotto,false
+HR15-5,2026-12-20,hardrock,Tommy Tremble,tommy_tremble,CAR,CIN,rec_yds,42.5,under,-115,-115,-115,,,,0.580922,,-115,0.580922,0.197483,lotto,false
+HR15-6,2026-12-20,hardrock,Josh Cuevas,josh_cuevas,BAL,PIT,rec_yds,12.5,over,-110,-120,-110,,,,0.569607,,-110,0.569607,0.227880,lotto,false
+HR15-6,2026-12-20,hardrock,Evan Engram,evan_engram,DEN,LV,receptions,2.5,under,130,-170,-170,,,,0.680388,,-170,0.680388,0.227880,lotto,false
+HR15-6,2026-12-20,hardrock,Chris Godwin,chris_godwin,TB,NO,rec_yds,23.5,over,-120,-110,-120,,,,0.587996,,-120,0.587996,0.227880,lotto,false

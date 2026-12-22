@@ -259,7 +259,8 @@ def test_max_leg_reuse_stops_a_second_copy() -> None:
         drops=loose,
     )
     assert len(reused) == 2
-    assert {leg.line.player_key for leg in reused[1]} == {"josh_allen"}
+    # A 1-leg ticket inside the 2-leg ticket is a strict subset: banned.
+    assert {leg.line.player_key for leg in reused[1]} == {"tyreek_hill"}
     tight = FilterDrops()
     once = compose_tickets(
         legs,
@@ -276,7 +277,7 @@ def test_max_leg_reuse_stops_a_second_copy() -> None:
     assert {leg.line.player_key for leg in once[0]} == {"josh_allen", "saquon_barkley"}
     assert {leg.line.player_key for leg in once[1]} == {"tyreek_hill"}
     assert tight.exposure_cap >= 1
-    assert loose.exposure_cap == 0
+    assert loose.exposure_cap >= 1
 
 
 def test_bench_blowout_blocks_q4_rush_over_at_minus_eight() -> None:

@@ -1662,6 +1662,7 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
         "fair_american",
         "edge",
         "model_prob",
+        "ticket_model_prob",
         "ticket_stake_usd",
         "live_parlay_american",
         "fair_parlay_american",
@@ -1676,6 +1677,12 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
     for ticket in tickets:
         legs = ticket["legs"]
         assert isinstance(legs, list)
+        models = [leg.model_p for leg in legs]
+        ticket_model = (
+            None
+            if any(value is None for value in models)
+            else float(__import__("math").prod(models))
+        )
         for index, leg in enumerate(legs, start=1):
             rows.append(
                 {
@@ -1693,6 +1700,9 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
                     "fair_american": _american(leg.fair_american),
                     "edge": "" if leg.edge is None else f"{leg.edge:.4f}",
                     "model_prob": "" if leg.model_p is None else f"{leg.model_p:.4f}",
+                    "ticket_model_prob": (
+                        "" if ticket_model is None else f"{ticket_model:.4f}"
+                    ),
                     "ticket_stake_usd": _money(int(ticket["stake_cents"])),
                     "live_parlay_american": _american(int(ticket["live_american"])),
                     "fair_parlay_american": _american(int(ticket["fair_american"])),

@@ -13,7 +13,7 @@ not a zero, a league mean, or a slate median.
 A leg from one game and a leg from another game are a cross-game parlay. It
 does not take the same-game SGP haircut, so the posted leg product is the
 expected price. That product is still not a captured book quote, so the card
-labels it ``UNQUOTED_PARLAY_ESTIMATE`` and never prints a market EV for it.
+labels it ``UNQUOTED_SGP_ESTIMATE`` and never prints a market EV for it.
 """
 
 from __future__ import annotations
@@ -66,7 +66,11 @@ CARD_MD = WEEK / "card_2026-11-26.md"
 SLIP_CSV = WEEK / "slip_2026-11-26.csv"
 
 # A price that is only the product of standalone leg prices is not a quote.
+# The operator handoff names this card's label UNQUOTED_SGP_ESTIMATE. The
+# newer cross-game label stays available for later cards.
+UNQUOTED_SGP_ESTIMATE = "UNQUOTED_SGP_ESTIMATE"
 UNQUOTED_PARLAY_ESTIMATE = "UNQUOTED_PARLAY_ESTIMATE"
+UNQUOTED_LABELS = frozenset({UNQUOTED_SGP_ESTIMATE, UNQUOTED_PARLAY_ESTIMATE})
 CROSS_GAME_PRICE_NOTE = (
     "The parlay price is the product of two posted Hard Rock leg prices. "
     "It is not a captured Hard Rock quote. No market EV is claimed."
@@ -1463,7 +1467,7 @@ def build_fixed_card(
                 "live_american": _legal_american(decimal_to_american(product_decimal(legs))),
                 "fair_american": fair_parlay_american(legs),
                 "ev": None,
-                "pricing_source": UNQUOTED_PARLAY_ESTIMATE,
+                "pricing_source": UNQUOTED_SGP_ESTIMATE,
                 "same_game": False,
                 "cross_game": True,
                 # No copula joint is modeled across two games.
@@ -1497,7 +1501,7 @@ def validate_fixed_card(tickets: list[dict[str, object]]) -> None:
         assert isinstance(legs, list)
         if len(legs) != 2:
             raise FixedCardError(f"{ticket['ticket_id']} has {len(legs)} legs, not 2")
-        if ticket.get("pricing_source") != UNQUOTED_PARLAY_ESTIMATE:
+        if ticket.get("pricing_source") not in UNQUOTED_LABELS:
             raise FixedCardError(f"{ticket['ticket_id']} is not priced as an unquoted estimate")
         if ticket.get("ev") is not None:
             raise FixedCardError(
@@ -1621,8 +1625,9 @@ def _ticket_sources(ticket: dict[str, object]) -> str:
 def _ticket_ev_text(ticket: dict[str, object]) -> str:
     """An unquoted product never prints a market EV. It prints the label."""
 
-    if str(ticket.get("pricing_source") or "") == UNQUOTED_PARLAY_ESTIMATE:
-        return UNQUOTED_PARLAY_ESTIMATE
+    source = str(ticket.get("pricing_source") or "")
+    if source in UNQUOTED_LABELS:
+        return source
     ev = ticket.get("ev")
     if ev is None:
         return ""
@@ -1678,6 +1683,7 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
         "fair_american",
         "edge",
         "model_prob",
+        "ticket_model_prob",
         "ticket_stake_usd",
         "live_parlay_american",
         "fair_parlay_american",
@@ -1694,11 +1700,17 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
         assert isinstance(legs, list)
         ticket_source = str(ticket.get("pricing_source") or "")
         ticket_ev = ticket.get("ev")
+        models = [leg.model_p for leg in legs]
+        ticket_model = (
+            None
+            if any(value is None for value in models)
+            else float(__import__("math").prod(models))
+        )
         for index, leg in enumerate(legs, start=1):
             # An unquoted product never carries a market EV, even if a caller
             # hands render_csv a number. The fixed-card validator also rejects it.
             ev_text = ""
-            if ticket_source != UNQUOTED_PARLAY_ESTIMATE and ticket_ev is not None:
+            if ticket_source not in UNQUOTED_LABELS and ticket_ev is not None:
                 ev_text = f"{float(ticket_ev):.4f}"
             fair = ticket.get("fair_american")
             gaussian = ticket.get("gaussian_joint_p")
@@ -1719,6 +1731,9 @@ def render_csv(tickets: list[dict[str, object]]) -> str:
                     "fair_american": _american(leg.fair_american),
                     "edge": "" if leg.edge is None else f"{leg.edge:.4f}",
                     "model_prob": "" if leg.model_p is None else f"{leg.model_p:.4f}",
+                    "ticket_model_prob": (
+                        "" if ticket_model is None else f"{ticket_model:.4f}"
+                    ),
                     "ticket_stake_usd": f"{int(ticket['stake_cents']) / 100:.2f}",
                     "live_parlay_american": _american(int(ticket["live_american"])),
                     "fair_parlay_american": "" if fair is None else _american(int(fair)),

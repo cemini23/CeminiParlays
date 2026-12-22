@@ -383,8 +383,11 @@ def test_shared_leg_cap_blocks_one_line_and_warns_when_raised() -> None:
     assert {leg.line.player_key for leg in blocked[1]} == {"tyreek_hill"}
     assert shared_leg_warnings(blocked, 1) == []
     allowed = _compose([allen, barkley, hill], 2)
-    assert {leg.line.player_key for leg in allowed[1]} == {"josh_allen"}
-    warnings = shared_leg_warnings(allowed, 2)
+    # The 1-leg copy of Allen inside the 2-leg ticket is a strict subset.
+    assert {leg.line.player_key for leg in allowed[1]} == {"tyreek_hill"}
+    assert shared_leg_warnings(allowed, 2) == []
+    manual = [[allen, barkley], [allen, hill]]
+    warnings = shared_leg_warnings(manual, 2)
     assert len(warnings) == 1
     assert warnings[0].startswith("SHARED_LEG_CORRELATION")
     assert "josh_allen pass_yds more 249.5" in warnings[0]

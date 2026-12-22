@@ -77,6 +77,34 @@ SCORED_MARKET_ORDER = (
 QUARTER_MARKET_KEYS = ("player_receptions_q4", "totals_q3")
 CORE_PROP_MARKETS = tuple(key for key in SCORED_MARKET_ORDER if key not in QUARTER_MARKET_KEYS)
 
+#: Multi-book market-anchored pull: full-game props plus alternates.
+#: Quarter props stay permanently blocked.
+MULTI_BOOK_REGIONS = "us,us2,eu,uk"
+MULTI_BOOK_MARKETS = (
+    "player_pass_yds",
+    "player_rush_yds",
+    "player_reception_yds",
+    "player_receptions",
+    "player_anytime_td",
+    "player_pass_yds_alternate",
+    "player_rush_yds_alternate",
+    "player_reception_yds_alternate",
+    "player_receptions_alternate",
+    "player_anytime_td_alternate",
+)
+MULTI_BOOK_BOOKMAKERS = (
+    "pinnacle",
+    "circa",
+    "fanduel",
+    "draftkings",
+    "betmgm",
+    "betrivers",
+    "williamhill_us",
+    "caesars",
+    "hardrockbet",
+    "hardrockbet_fl",
+)
+
 
 def _load_team_names() -> dict[str, str]:
     raw = json.loads(read_config_text("nfl_teams.json"))

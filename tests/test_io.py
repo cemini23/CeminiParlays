@@ -4,6 +4,8 @@ from pathlib import Path
 import pytest
 
 from ceminiparlays.io import (
+    LineRow,
+    expand_two_way_sides,
     is_flagged,
     is_scratched,
     read_games,
@@ -116,7 +118,17 @@ def test_book_line_match_is_kept(tmp_path: Path) -> None:
 
 
 def test_injury_tokens() -> None:
-    for status in ["out", "ir", "inactive", "doubtful", "nfi", "pup", "suspended"]:
+    for status in [
+        "out",
+        "ir",
+        "inactive",
+        "doubtful",
+        "nfi",
+        "pup",
+        "suspended",
+        "practice-squad",
+        "practice squad",
+    ]:
         assert is_scratched(status) is True
     for status in ["q", "questionable", "gtd", "game-time", "limited", "dnp"]:
         assert is_flagged(status) is True
@@ -175,6 +187,49 @@ def test_write_csv_creates_missing_parents_and_writes_the_rows(tmp_path: Path) -
         rows = list(csv.DictReader(handle))
     assert rows == [{"a": "1", "b": "x"}]
     assert path.read_text(encoding="utf-8").startswith("a,b")
+
+
+def _line(**overrides: object) -> LineRow:
+    row = LineRow(
+        slate_id="s",
+        platform="hardrock",
+        player_name="Bijan Robinson",
+        player_key="bijan_robinson",
+        team="ATL",
+        opponent="CLE",
+        stat_type="rush_yds",
+        line=90.5,
+        side="more",
+        line_type="standard",
+        captured_at="",
+        displayed_multiplier=None,
+        injury_status="",
+        book_over=-115,
+        book_under=-115,
+    )
+    for key, value in overrides.items():
+        setattr(row, key, value)
+    return row
+
+
+def test_expand_two_way_sides_adds_the_under_once() -> None:
+    td = _line(
+        player_name="Isaiah Bond",
+        player_key="isaiah_bond",
+        stat_type="anytime_td",
+        line=float("nan"),
+        book_over=None,
+        book_under=None,
+        leg_odds=140,
+    )
+    rows = expand_two_way_sides([_line(), td])
+    assert [row.side for row in rows] == ["more", "more", "less"]
+    assert rows[2].book_under == -115
+    assert rows[2].stat_type == "rush_yds"
+    assert rows[2].player_key == "bijan_robinson"
+    again = expand_two_way_sides(rows)
+    assert len(again) == 3
+    assert [row.side for row in again].count("less") == 1
 
 
 def test_write_csv_writes_the_header_when_there_are_no_rows(tmp_path: Path) -> None:

@@ -120,6 +120,11 @@ OFF_MARKET_TOP_DOWN_BOOKS = 3
 #: Hard filters.
 MAX_MARKET_WIDTH_CENTS = 35
 MIN_SHARP_BOOKS = 2
+#: Pure top-down mode: no DIY blend. It requires 3 sharp books and 30c width.
+TOP_DOWN_MIN_BOOKS = 3
+TOP_DOWN_MAX_WIDTH_CENTS = 30
+TOP_DOWN_MIN_BOOST_EV = 0.08
+TOP_DOWN_MIN_ARB_EV = 0.03
 MAX_DISAGREEMENT = 0.10
 MAX_SINGLE_LEG_EV = 0.12
 THIN_REC_YDS_LINE = 15.5
@@ -231,6 +236,12 @@ class PricingConfig:
     devig_method: str = "power"
     target_book: str = TARGET_BOOK
     allow_target_fallback: bool = False
+    #: Pure top-down mode: w = 1.0, zero DIY blend, 3+ books, <=30c width.
+    top_down_only: bool = False
+    top_down_min_books: int = TOP_DOWN_MIN_BOOKS
+    top_down_max_width_cents: int = TOP_DOWN_MAX_WIDTH_CENTS
+    top_down_min_boost_ev: float = TOP_DOWN_MIN_BOOST_EV
+    top_down_min_arb_ev: float = TOP_DOWN_MIN_ARB_EV
 
 
 DEFAULT_CONFIG = PricingConfig()
@@ -261,6 +272,7 @@ class PricingDecision:
     p_probit: float | None = None
     fair_decimal: float | None = None
     price_arb: bool = False
+    top_down_only: bool = False
 
     @property
     def market_width_cents(self) -> int | None:
@@ -606,6 +618,8 @@ def consensus_probability(
         p_over = p_shin
     elif token in {"probit", "normal"}:
         p_over = p_probit
+    elif token in {"power_shin", "shin_power", "top_down"}:
+        p_over = (p_power + p_shin) / 2.0
     elif token in {"dual", "blend", "average", "consensus"}:
         p_over = (p_power + p_shin + p_probit) / 3.0
     else:
@@ -875,25 +889,34 @@ def price_leg(
         if n_sharp_books is not None
         else (consensus.n_sharp_books if consensus else 0)
     )
+    if consensus is None and n_sharp_books == 0 and n_books > 0:
+        n_sharp_books = n_books
     hardrock_off_market = bool(hardrock_off_market)
     if width_cents is None and consensus is not None:
         width_cents = consensus.width_cents
     hold_pct = consensus.hold_pct if consensus is not None else None
 
-    # Market-anchored Bayesian blend.
-    p_final, weight = blend_market_anchor(
-        float(p_diy),
-        float(p_sharp_novig),
-        weight=cfg.base_weight,
-        n_books=n_books,
-        hardrock_off_market=hardrock_off_market,
-    )
+    # Market-anchored Bayesian blend, or pure top-down w = 1.0.
+    if cfg.top_down_only:
+        p_final = min(max(float(p_sharp_novig), 1e-9), 1.0 - 1e-9)
+        weight = 1.0
+    else:
+        p_final, weight = blend_market_anchor(
+            float(p_diy),
+            float(p_sharp_novig),
+            weight=cfg.base_weight,
+            n_books=n_books,
+            hardrock_off_market=hardrock_off_market,
+        )
 
     pos, rank = _resolve_role(
         position=position, role_rank=role_rank, depth_rank=depth_rank, role=role
     )
     scheme_shift = 0.0
-    if scheme_edge and _is_primary_starter(pos, rank, role):
+    if cfg.top_down_only:
+        if scheme_edge:
+            flags.append("TOP_DOWN_IGNORES_DIY")
+    elif scheme_edge and _is_primary_starter(pos, rank, role):
         scheme_shift = max(-cfg.scheme_max_shift, min(cfg.scheme_max_shift, float(scheme_edge)))
         p_final = min(max(p_final + scheme_shift, 1e-9), 1.0 - 1e-9)
     elif scheme_edge:
@@ -931,23 +954,40 @@ def price_leg(
         reasons.append("THIN_ROLE_LOW_LINE_TRAP")
 
     # Hard market-quality filters. They block a +EV claim, not the math.
-    if width_cents is not None and int(width_cents) > int(cfg.max_width_cents):
-        reasons.append("WIDE_MARKET")
-    if n_sharp_books < int(cfg.min_sharp_books):
-        reasons.append("INSUFFICIENT_SHARP_BOOKS")
+    if cfg.top_down_only:
+        sharp_books_for_filter = n_sharp_books if n_sharp_books else n_books
+        if n_books < int(cfg.top_down_min_books) or sharp_books_for_filter < int(
+            cfg.top_down_min_books
+        ):
+            reasons.append("TOP_DOWN_REQUIRES_3_BOOKS")
+        if width_cents is None or int(width_cents) > int(cfg.top_down_max_width_cents):
+            reasons.append("TOP_DOWN_WIDTH_OVER_30")
+        if width_cents is not None and int(width_cents) > int(cfg.max_width_cents):
+            reasons.append("WIDE_MARKET")
+    else:
+        if width_cents is not None and int(width_cents) > int(cfg.max_width_cents):
+            reasons.append("WIDE_MARKET")
+        if n_sharp_books < int(cfg.min_sharp_books):
+            reasons.append("INSUFFICIENT_SHARP_BOOKS")
 
-    # Circuit breakers.
+    # Circuit breakers. In pure top-down mode the DIY probability is unused.
     disagreement = abs(float(p_diy) - float(p_sharp_novig))
-    if disagreement > cfg.max_disagreement:
-        if breaking_injury_news:
-            flags.append("MODEL_DISAGREEMENT_INJURY_NEWS")
-        else:
-            reasons.append("MODEL_DISAGREEMENT")
-    if ev > cfg.max_single_leg_ev:
-        if breaking_injury_news:
-            flags.append("IMPLAUSIBLE_EV_INJURY_NEWS")
-        else:
-            reasons.append("IMPLAUSIBLE_EV")
+    if cfg.top_down_only:
+        if disagreement > cfg.max_disagreement:
+            flags.append("DIY_DISAGREEMENT_IGNORED_TOP_DOWN")
+        if ev > cfg.max_single_leg_ev:
+            flags.append("TOP_DOWN_LARGE_EV")
+    else:
+        if disagreement > cfg.max_disagreement:
+            if breaking_injury_news:
+                flags.append("MODEL_DISAGREEMENT_INJURY_NEWS")
+            else:
+                reasons.append("MODEL_DISAGREEMENT")
+        if ev > cfg.max_single_leg_ev:
+            if breaking_injury_news:
+                flags.append("IMPLAUSIBLE_EV_INJURY_NEWS")
+            else:
+                reasons.append("IMPLAUSIBLE_EV")
 
     approved = not reasons
     return PricingDecision(
@@ -974,6 +1014,7 @@ def price_leg(
         p_probit=p_probit,
         fair_decimal=fair_decimal,
         price_arb=price_arb,
+        top_down_only=bool(cfg.top_down_only),
     )
 
 
@@ -1378,6 +1419,10 @@ __all__ = [
     "SHARP_BOOKS",
     "SHARP_REFERENCE_BOOKS",
     "TARGET_BOOK",
+    "TOP_DOWN_MAX_WIDTH_CENTS",
+    "TOP_DOWN_MIN_ARB_EV",
+    "TOP_DOWN_MIN_BOOKS",
+    "TOP_DOWN_MIN_BOOST_EV",
     "BookQuote",
     "SchemeLean",
     "ConsensusResult",

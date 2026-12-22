@@ -306,3 +306,88 @@ def test_cli_no_bet_discipline_and_paper_opt_in(tmp_path: Path, capsys) -> None:
     )
     assert paper_code == 0
     assert "PAPER_FILL" in capsys.readouterr().out
+
+
+def test_top_down_boost_threshold_eight_percent_and_paper_gate() -> None:
+    # -115, p=0.50: a 30% boost on 2 legs is about +6.1% EV -> below +8%.
+    low = [_candidate(f"P{i}", odds=-115, sharp=0.50, market=market) for i, market in enumerate(
+        ("rec_yds", "rush_yds", "receptions")
+    )]
+    no_bet = select_tickets(
+        low, n_tickets=1, boost_pct=30.0, top_down_only=True, sizes=(2, 3)
+    )
+    assert no_bet.decision == "NO_BET"
+    # A 50% boost clears +8% on the same legs.
+    boosted = select_tickets(
+        low, n_tickets=1, boost_pct=50.0, top_down_only=True, sizes=(2, 3)
+    )
+    assert boosted.decision == "BET"
+    assert boosted.tickets[0].ev >= 0.08
+
+    # Unboosted top-down needs pure price arbs >= +3%.
+    arb = [
+        _candidate("A", odds=-110, sharp=0.58, market="rec_yds"),
+        _candidate("B", odds=-110, sharp=0.58, market="rush_yds"),
+        _candidate("C", odds=-110, sharp=0.58, market="receptions"),
+    ]
+    for leg in arb:
+        leg["price_arb"] = True
+    result = select_tickets(arb, n_tickets=1, boost_pct=0.0, top_down_only=True)
+    assert result.decision == "BET"
+    assert all(ticket.ev >= 0.03 for ticket in result.tickets)
+    not_arb = [dict(leg, price_arb=False) for leg in arb]
+    assert select_tickets(
+        not_arb, n_tickets=1, boost_pct=0.0, top_down_only=True
+    ).decision == "NO_BET"
+
+
+def test_cli_top_down_boost_bypass_and_blended_gate_enforcement(
+    tmp_path: Path, capsys
+) -> None:
+    lines = tmp_path / "lines.csv"
+    _write_lines(lines, _anchor_rows("0.50"))
+    td_out = tmp_path / "td"
+    td_code = main(
+        [
+            "compose",
+            "--lines", str(lines),
+            "--top-down-only",
+            "--boost-pct", "30",
+            "--max-boost-stake", "5",
+            "--n-tickets", "1",
+            "--no-roster",
+            "--no-strict",
+            "--slate-date", "2026-12-20",
+            "--out-dir", str(td_out),
+        ]
+    )
+    td_cap = capsys.readouterr().out
+    assert td_code == 0
+    assert "mode=top_down_only" in td_cap
+    assert "TOP_DOWN_GATE_BYPASS" in td_cap
+    with (td_out / "hardrock_card_2026-12-20.csv").open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows and all(row["paper"] == "false" for row in rows)
+
+    blended_out = tmp_path / "blended"
+    blended_code = main(
+        [
+            "compose",
+            "--lines", str(lines),
+            "--boost-pct", "30",
+            "--max-boost-stake", "5",
+            "--n-tickets", "1",
+            "--no-roster",
+            "--no-strict",
+            "--slate-date", "2026-12-20",
+            "--out-dir", str(blended_out),
+        ]
+    )
+    blended_cap = capsys.readouterr().out
+    assert blended_code == 0
+    assert "PAPER_ONLY_GATE true" in blended_cap
+    with (blended_out / "hardrock_card_2026-12-20.csv").open(
+        newline="", encoding="utf-8"
+    ) as handle:
+        blended_rows = list(csv.DictReader(handle))
+    assert blended_rows and all(row["paper"] == "true" for row in blended_rows)

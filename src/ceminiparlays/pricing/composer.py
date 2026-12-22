@@ -30,6 +30,8 @@ LOTTO_MAX_LEGS = 4
 DEFAULT_MIN_TICKET_EV = 0.03
 DEFAULT_BOOST_MIN_ODDS = -120
 DEFAULT_BOOST_MAX_ODDS = 115
+TOP_DOWN_MIN_BOOST_EV = 0.08
+TOP_DOWN_MIN_ARB_EV = 0.03
 NO_BET_LABEL = "NO_BET / PASS"
 
 
@@ -227,6 +229,7 @@ def _eligible(
     max_width_cents: int | None,
     min_sharp_books: int | None,
     require_approved: bool,
+    require_price_arb: bool = False,
 ) -> list[Any]:
     out: list[Any] = []
     seen: set[tuple[str, str, str, str]] = set()
@@ -236,6 +239,8 @@ def _eligible(
             rejected = _attr(leg, "rejected", default=False)
             if approved is False or bool(rejected):
                 continue
+        if require_price_arb and not bool(_leg_attr(leg, "price_arb", default=False)):
+            continue
         odds = _odds(leg)
         if not _price_window_ok(odds, min_odds, max_odds):
             continue
@@ -372,6 +377,8 @@ def optimize_boosted_ticket(
     max_width_cents: int | None = 35,
     min_sharp_books: int | None = 2,
     require_approved: bool = True,
+    min_boosted_ev: float = 0.0,
+    top_down_only: bool = False,
     tier: str = "core",
 ) -> ComposerTicket | None:
     """Build the best 2- or 3-leg boosted ticket.
@@ -381,6 +388,9 @@ def optimize_boosted_ticket(
     boost-adjusted true EV against the sharp no-vig probability.
     """
 
+    threshold = float(min_boosted_ev)
+    if top_down_only:
+        threshold = max(threshold, TOP_DOWN_MIN_BOOST_EV)
     pool = _eligible(
         legs,
         min_odds=min_odds,
@@ -417,6 +427,8 @@ def optimize_boosted_ticket(
                 best = ticket
             elif abs(ticket.ev - best.ev) <= 1e-12 and ticket.size < best.size:
                 best = ticket
+    if best is None or best.ev + 1e-12 < threshold:
+        return None
     return best
 
 
@@ -461,6 +473,9 @@ def select_tickets(
     max_boost_stake: float | None = None,
     stake: float = 1.0,
     min_ticket_ev: float = DEFAULT_MIN_TICKET_EV,
+    min_boosted_ev: float = 0.0,
+    top_down_only: bool = False,
+    require_price_arb: bool = False,
     allow_paper_fill: bool = False,
     max_leg_exposure: float | None = None,
     sizes: Sequence[int] = (2, 3),
@@ -489,7 +504,15 @@ def select_tickets(
         if not sizes:
             sizes = (2, 3)
 
+    if top_down_only:
+        if boost_pct > 0.0:
+            min_boosted_ev = max(float(min_boosted_ev), TOP_DOWN_MIN_BOOST_EV)
+        else:
+            require_price_arb = True
+            min_ticket_ev = max(float(min_ticket_ev), TOP_DOWN_MIN_ARB_EV)
+
     if boost_pct > 0.0:
+        threshold = max(float(min_boosted_ev), 0.0)
         ticket = optimize_boosted_ticket(
             legs,
             boost_pct=boost_pct,
@@ -498,9 +521,11 @@ def select_tickets(
             max_boost_stake=max_boost_stake,
             max_width_cents=max_width_cents,
             min_sharp_books=min_sharp_books,
+            min_boosted_ev=threshold,
+            top_down_only=top_down_only,
             tier=tier,
         )
-        if ticket is None or ticket.ev <= 0.0:
+        if ticket is None or ticket.ev <= 0.0 or ticket.ev + 1e-12 < threshold:
             return ComposerResult(
                 decision="NO_BET",
                 boost_pct=boost_pct,
@@ -508,7 +533,7 @@ def select_tickets(
                 max_boost_stake=max_boost_stake,
                 message=(
                     f"{NO_BET_LABEL}: no {boost_pct:g}% boosted 2-3 leg ticket "
-                    "has positive true EV against the sharp consensus"
+                    f"clears {threshold:+.1%} sharp-consensus EV"
                 ),
             )
         return ComposerResult(
@@ -531,11 +556,13 @@ def select_tickets(
         max_width_cents=max_width_cents,
         min_sharp_books=min_sharp_books,
         require_approved=True,
+        require_price_arb=require_price_arb,
     )
     if len(pool) < 2:
+        reason = "price arbs" if require_price_arb else "sharp filters"
         return ComposerResult(
             decision="NO_BET",
-            message=f"{NO_BET_LABEL}: fewer than two legs pass the sharp filters",
+            message=f"{NO_BET_LABEL}: fewer than two legs pass the {reason}",
         )
     pool = pool[:14]
     candidates: list[ComposerTicket] = []
@@ -655,6 +682,8 @@ __all__ = [
     "DEFAULT_BOOST_MIN_ODDS",
     "DEFAULT_MIN_TICKET_EV",
     "LOTTO_MAX_LEGS",
+    "TOP_DOWN_MIN_ARB_EV",
+    "TOP_DOWN_MIN_BOOST_EV",
     "MAX_TICKET_LEGS",
     "NO_BET_LABEL",
     "ComposerResult",

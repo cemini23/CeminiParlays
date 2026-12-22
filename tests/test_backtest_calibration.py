@@ -10,9 +10,14 @@ from pathlib import Path
 import pytest
 
 from ceminiparlays.backtest import (
+    WalkForwardForecast,
+    WalkForwardResult,
+    clv_summary,
     gate_is_enabled,
     read_paper_gate_config,
     release_gate,
+    top_down_forecasts,
+    top_down_gate_bypass_allowed,
     walk_forward_forecasts,
 )
 from ceminiparlays.history import GradedLeg, HistoricalLeg
@@ -63,6 +68,66 @@ def test_walk_forward_weight_uses_prior_weeks_only() -> None:
     assert result.tune_rows["2026-11-01"] == 0
 
 
+def test_top_down_forecasts_set_w_one_and_match_market() -> None:
+    rows = [_graded("2026-11-01", i, 0.90, 0.50, 0) for i in range(10)]
+    result = top_down_forecasts(rows)
+    assert set(result.weights.values()) == {1.0}
+    assert all(row.weight == 1.0 for row in result.forecasts)
+    assert all(row.new_p == row.market_p for row in result.forecasts)
+    assert all(result.tune_rows[date] == 0 for date in result.weights)
+
+
+def test_clv_summary_separates_gap_from_price_clv() -> None:
+    rows = []
+    for index in range(4):
+        leg = _graded("2026-11-01", index, 0.70, 0.55, 1).leg
+        rows.append(
+            WalkForwardForecast(
+                leg=_graded("2026-11-01", index, 0.70, 0.55, 1),
+                date="2026-11-01",
+                week=15,
+                old_p=0.70,
+                new_p=0.56,
+                market_p=0.55,
+                weight=0.85,
+                n_books=3,
+                hardrock_off_market=False,
+                outcome=1,
+            )
+        )
+        del leg
+    result = WalkForwardResult(tuple(rows), {"2026-11-01": 0.85}, {"2026-11-01": 0})
+    summary = clv_summary(result)
+    assert summary["old_model_vs_close_gap_pp"] == pytest.approx(15.0)
+    assert summary["new_model_vs_close_gap_pp"] == pytest.approx(1.0)
+    assert summary["market_vs_close_gap_pp"] == pytest.approx(0.0)
+    # True price CLV: sharp close 0.55 vs Hard Rock -110 implied 0.52381.
+    expected = (0.55 - (110.0 / 210.0)) * 100.0
+    assert summary["price_clv_pp"] == pytest.approx(expected)
+    assert "bet_price_clv_pp" not in summary
+
+
+def test_top_down_gate_bypass_thresholds() -> None:
+    assert top_down_gate_bypass_allowed(
+        boost_pct=30, ticket_ev=0.08, size=2, pure_price_arb=False
+    ) is True
+    assert top_down_gate_bypass_allowed(
+        boost_pct=30, ticket_ev=0.0799, size=2, pure_price_arb=False
+    ) is False
+    assert top_down_gate_bypass_allowed(
+        boost_pct=30, ticket_ev=0.30, size=4, pure_price_arb=False
+    ) is False
+    assert top_down_gate_bypass_allowed(
+        boost_pct=0, ticket_ev=0.03, size=3, pure_price_arb=True
+    ) is True
+    assert top_down_gate_bypass_allowed(
+        boost_pct=0, ticket_ev=0.03, size=3, pure_price_arb=False
+    ) is False
+    assert top_down_gate_bypass_allowed(
+        boost_pct=0, ticket_ev=0.029, size=3, pure_price_arb=True
+    ) is False
+
+
 def test_release_gate_stays_true_until_both_conditions_hold() -> None:
     assert release_gate(model_brier=0.26, market_brier=0.25, simulated_roi=0.10)[
         "PAPER_ONLY_GATE"
@@ -104,10 +169,13 @@ def test_backtest_script_runs_and_reports_all_models(tmp_path: Path) -> None:
     output = completed.stdout
     for label in (
         "Old Model",
-        "New Market-Anchored",
+        "Blended Market-Anchored",
         "Naive Market No-Vig",
         "PAPER_ONLY_GATE",
-        "SIMULATED CLV",
+        "MODEL-VS-CLOSE GAP AND TRUE EXECUTION-PRICE CLV",
+        "Top-Down Only (w=1.0)",
+        "model_vs_close_gap (pp)",
+        "price_clv_pp",
         "SIMULATED 2-3 LEG PARLAY ROI",
     ):
         assert label in output
@@ -115,4 +183,9 @@ def test_backtest_script_runs_and_reports_all_models(tmp_path: Path) -> None:
     assert payload["gate"]["PAPER_ONLY_GATE"] is True
     assert payload["metrics"]["new"]["brier"] is not None
     assert payload["metrics"]["market"]["brier"] is not None
+    assert payload["metrics"]["top_down"]["brier"] == pytest.approx(
+        payload["metrics"]["market"]["brier"]
+    )
+    assert "old_model_vs_close_gap_pp" in payload["clv"]
+    assert "price_clv_pp" in payload["clv"]
     assert json.loads(gate_config.read_text(encoding="utf-8"))["PAPER_ONLY_GATE"] is True

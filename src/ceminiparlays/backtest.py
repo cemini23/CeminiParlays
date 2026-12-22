@@ -34,6 +34,10 @@ WEIGHT_GRID: tuple[float, ...] = tuple(round(0.50 + 0.05 * index, 2) for index i
 MIN_TUNE_ROWS = 8
 PAPER_GATE_PATH = Path(__file__).resolve().parents[2] / "config" / "paper_only_gate.json"
 ROI_BOOSTS: tuple[float, ...] = (0.0, 30.0, 50.0)
+TOP_DOWN_MIN_BOOST_EV = 0.08
+TOP_DOWN_MIN_ARB_EV = 0.03
+TOP_DOWN_MIN_BOOKS = 3
+TOP_DOWN_MAX_WIDTH_CENTS = 30
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,13 @@ class WalkForwardForecast:
     @property
     def odds(self) -> int | None:
         return self.leg.leg.odds
+
+    @property
+    def top_down_eligible(self) -> bool:
+        """True when 3+ books and a <=30c two-way market back the consensus."""
+
+        width = self.leg.market_width_cents
+        return self.n_books >= TOP_DOWN_MIN_BOOKS and width is not None and width <= TOP_DOWN_MAX_WIDTH_CENTS
 
 
 @dataclass(frozen=True)
@@ -125,8 +136,14 @@ def walk_forward_forecasts(
     *,
     weight_grid: Sequence[float] = WEIGHT_GRID,
     default_weight: float = DEFAULT_BLEND_WEIGHT,
+    top_down_only: bool = False,
 ) -> WalkForwardResult:
-    """Strict walk-forward OOS forecasts by slate date."""
+    """Strict walk-forward OOS forecasts by slate date.
+
+    ``top_down_only`` sets w = 1.0 for every leg and drops the DIY blend. The
+    leg probability is the sharp market no-vig consensus, so Brier is anchored
+    at market parity.
+    """
 
     rows = paired_legs(graded)
     by_date: dict[str, list[GradedLeg]] = defaultdict(list)
@@ -138,7 +155,9 @@ def walk_forward_forecasts(
     prior: list[WalkForwardForecast] = []
     for date_text in sorted(by_date):
         existing = list(prior)
-        if len(existing) >= MIN_TUNE_ROWS:
+        if top_down_only:
+            chosen = 1.0
+        elif len(existing) >= MIN_TUNE_ROWS:
             scored = []
             for weight in weight_grid:
                 brier = _brier_at_weight(existing, weight)
@@ -148,7 +167,7 @@ def walk_forward_forecasts(
         else:
             chosen = float(default_weight)
         weights[date_text] = chosen
-        tune_rows[date_text] = len(existing)
+        tune_rows[date_text] = 0 if top_down_only else len(existing)
         for item in by_date[date_text]:
             if item.outcome is None:
                 continue
@@ -156,10 +175,14 @@ def walk_forward_forecasts(
             p_sharp = float(item.market_prob)  # type: ignore[arg-type]
             n_books = int(item.market_books)
             off_market = n_books >= 2 and not item.market_target_on_line
-            weight = _blend_weight_for(
-                chosen_weight=chosen, n_books=n_books, hardrock_off_market=off_market
-            )
-            new_p = weight * p_sharp + (1.0 - weight) * p_diy
+            if top_down_only:
+                weight = 1.0
+                new_p = p_sharp
+            else:
+                weight = _blend_weight_for(
+                    chosen_weight=chosen, n_books=n_books, hardrock_off_market=off_market
+                )
+                new_p = weight * p_sharp + (1.0 - weight) * p_diy
             forecast = WalkForwardForecast(
                 leg=item,
                 date=date_text,
@@ -179,6 +202,10 @@ def walk_forward_forecasts(
         weights=weights,
         tune_rows=tune_rows,
     )
+
+
+def top_down_forecasts(graded: Sequence[GradedLeg]) -> WalkForwardResult:
+    return walk_forward_forecasts(graded, top_down_only=True)
 
 
 def _metrics(rows: Sequence[tuple[float, float]]) -> dict[str, Any]:
@@ -212,13 +239,22 @@ def model_metrics(result: WalkForwardResult) -> dict[str, dict[str, Any]]:
 
 
 def clv_summary(result: WalkForwardResult) -> dict[str, float | None]:
+    """Separate model-vs-close gap from true execution-price CLV.
+
+    ``model_vs_close_gap_pp`` is ``p_model - p_close_novig``. It measures
+    overconfidence, not CLV. ``price_clv_pp`` is
+    ``p_sharp_close_novig - p_hardrock_bet_implied`` and measures whether the
+    execution price beat the closing sharp consensus.
+    """
+
     forecasts = result.forecasts
     if not forecasts:
         return {
-            "old_model_clv_pp": None,
-            "new_model_clv_pp": None,
-            "market_clv_pp": 0.0,
-            "bet_price_clv_pp": None,
+            "old_model_vs_close_gap_pp": None,
+            "new_model_vs_close_gap_pp": None,
+            "market_vs_close_gap_pp": 0.0,
+            "price_clv_pp": None,
+            "price_clv_cents": None,
             "avg_cents": None,
             "n_price": 0,
         }
@@ -238,12 +274,19 @@ def clv_summary(result: WalkForwardResult) -> dict[str, float | None]:
         close_decimal = 1.0 / row.market_p
         bet_decimal = american_to_decimal(int(odds))
         cents.append((close_decimal - bet_decimal) * 100.0)
+    price_clv = mean(price_pp)
+    avg_cents = mean(cents)
     return {
-        "old_model_clv_pp": mean((row.old_p - row.market_p) * 100.0 for row in forecasts),
-        "new_model_clv_pp": mean((row.new_p - row.market_p) * 100.0 for row in forecasts),
-        "market_clv_pp": 0.0,
-        "bet_price_clv_pp": mean(price_pp),
-        "avg_cents": mean(cents),
+        "old_model_vs_close_gap_pp": mean(
+            (row.old_p - row.market_p) * 100.0 for row in forecasts
+        ),
+        "new_model_vs_close_gap_pp": mean(
+            (row.new_p - row.market_p) * 100.0 for row in forecasts
+        ),
+        "market_vs_close_gap_pp": 0.0,
+        "price_clv_pp": price_clv,
+        "price_clv_cents": avg_cents,
+        "avg_cents": avg_cents,
         "n_price": len(price_pp),
     }
 
@@ -354,6 +397,29 @@ def release_gate(
             "market_novig_brier AND simulated ROI > 0%"
         ),
     }
+
+
+def top_down_gate_bypass_allowed(
+    *,
+    boost_pct: float,
+    ticket_ev: float,
+    size: int,
+    pure_price_arb: bool,
+    min_boost_ev: float = TOP_DOWN_MIN_BOOST_EV,
+    min_arb_ev: float = TOP_DOWN_MIN_ARB_EV,
+) -> bool:
+    """Whether top-down mode may bypass PAPER_ONLY_GATE for one ticket.
+
+    Boosted tickets need a 2-3 leg parlay and sharp-consensus boosted EV at
+    least +8.0%. Unboosted tickets need a 2-3 leg pure Hard Rock price arb
+    with at least +3.0% EV strictly against w = 1.0 sharp consensus.
+    """
+
+    if size not in {2, 3}:
+        return False
+    if boost_pct > 0.0:
+        return float(ticket_ev) + 1e-12 >= float(min_boost_ev)
+    return bool(pure_price_arb) and float(ticket_ev) + 1e-12 >= float(min_arb_ev)
 
 
 def write_paper_gate_config(

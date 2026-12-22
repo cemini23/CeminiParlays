@@ -6,7 +6,10 @@ import pytest
 
 from ceminiparlays.odds import devig_two_way
 from ceminiparlays.pricing.devig import (
+    TOP_DOWN_MAX_WIDTH_CENTS,
+    TOP_DOWN_MIN_BOOKS,
     BookQuote,
+    PricingConfig,
     SHARP_BOOKS,
     TARGET_BOOK,
     blend_market_anchor,
@@ -290,3 +293,78 @@ def test_scheme_md_parser_and_qb_backup_loader(tmp_path) -> None:
     backups = load_qb_backup_teams(path)
     assert backups["JAX"] is True
     assert backups["BUF"] is False
+
+
+def test_top_down_only_uses_w_one_and_requires_three_books_and_30c_width() -> None:
+    quotes = [
+        BookQuote("pinnacle", -110, -110, 30.5, is_sharp=True),
+        BookQuote("draftkings", -110, -110, 30.5, is_sharp=True),
+        BookQuote("fanduel", -110, -110, 30.5, is_sharp=True),
+        BookQuote("hardrock", -110, -110, 30.5, is_target=True),
+    ]
+    config = PricingConfig(top_down_only=True, devig_method="power_shin")
+    decision = price_leg(
+        p_diy=0.95,
+        target_odds=150,
+        quotes=quotes,
+        side="over",
+        line=30.5,
+        market="rec_yds",
+        position="WR",
+        role="WR1",
+        config=config,
+    )
+    assert decision.weight == 1.0
+    assert decision.p_final == pytest.approx(decision.p_sharp_novig)
+    assert decision.top_down_only is True
+    assert decision.approved is True
+    assert "MODEL_DISAGREEMENT" not in decision.reasons
+    assert "IMPLAUSIBLE_EV" not in decision.reasons
+    assert "DIY_DISAGREEMENT_IGNORED_TOP_DOWN" in decision.flags
+    assert TOP_DOWN_MIN_BOOKS == 3
+    assert TOP_DOWN_MAX_WIDTH_CENTS == 30
+
+    two_books = quotes[1:]
+    rejected = price_leg(
+        p_diy=0.5,
+        target_odds=-110,
+        quotes=two_books,
+        side="over",
+        line=30.5,
+        market="rec_yds",
+        position="WR",
+        role="WR1",
+        config=config,
+    )
+    assert "TOP_DOWN_REQUIRES_3_BOOKS" in rejected.reasons
+
+    wide = [
+        BookQuote("pinnacle", -135, -100, 30.5, is_sharp=True),
+        BookQuote("draftkings", -135, -100, 30.5, is_sharp=True),
+        BookQuote("fanduel", -135, -100, 30.5, is_sharp=True),
+        BookQuote("hardrock", -110, -110, 30.5, is_target=True),
+    ]
+    width_rejected = price_leg(
+        p_diy=0.5,
+        target_odds=-110,
+        quotes=wide,
+        side="over",
+        line=30.5,
+        market="rec_yds",
+        position="WR",
+        role="WR1",
+        config=config,
+    )
+    assert "TOP_DOWN_WIDTH_OVER_30" in width_rejected.reasons
+
+
+def test_power_shin_consensus_method() -> None:
+    quotes = [
+        BookQuote("pinnacle", -200, 170, 30.5, is_sharp=True),
+        BookQuote("draftkings", -200, 170, 30.5, is_sharp=True),
+        BookQuote("fanduel", -200, 170, 30.5, is_sharp=True),
+    ]
+    result = consensus_probability(quotes, method="power_shin", line=30.5)
+    assert result is not None
+    assert result.method == "power_shin"
+    assert result.p_over == pytest.approx((result.p_power + result.p_shin) / 2.0)

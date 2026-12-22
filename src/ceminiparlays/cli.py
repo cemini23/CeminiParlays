@@ -62,6 +62,7 @@ from ceminiparlays.compose import (
     ticket_rows,
     write_dated_card_files,
 )
+from ceminiparlays.backtest import gate_is_enabled, top_down_gate_bypass_allowed
 from ceminiparlays.names import fold_name
 from ceminiparlays.pricing.composer import (
     ComposerTicket,
@@ -1036,6 +1037,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--market-anchored",
         action="store_true",
         help="Use the sharp-market-anchored pricing engine and disciplined NO_BET composer.",
+    )
+    compose.add_argument(
+        "--top-down-only",
+        action="store_true",
+        help=(
+            "Pure top-down mode: w = 1.0, zero DIY blend, sharp multi-book "
+            "consensus with n_books >= 3 and width <= 30 cents."
+        ),
     )
     compose.add_argument(
         "--qb-starters",
@@ -2701,7 +2710,19 @@ def _cmd_compose(args: argparse.Namespace) -> int:
     if legs_text is None and auto:
         legs_text = "2"
     sizes = resolve_slip_sizes(args.slip_size, legs_text)
-    paper_card = bool(getattr(args, "paper", False))
+    paper_opt_in = bool(getattr(args, "paper", False))
+    paper_card = paper_opt_in
+    top_down_only = bool(getattr(args, "top_down_only", False))
+    anchor_mode = (
+        getattr(args, "boost_pct", None) is not None
+        or getattr(args, "multi_book", None) is not None
+        or bool(getattr(args, "market_anchored", False))
+        or top_down_only
+    )
+    gate_active = gate_is_enabled() if anchor_mode else False
+    if anchor_mode and gate_active and not top_down_only and not paper_card:
+        print("PAPER_ONLY_GATE true: blended DIY mode (w < 1.0) is paper-only")
+        paper_card = True
     live_strict = (not paper_card) and bool(getattr(args, "live_strict", True))
     # A live card no longer forces a 2-leg slip. The composer ranks every
     # requested size by EV and copula. The quarter-market bar lives below.
@@ -2948,11 +2969,6 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                 f"  dropped {leg.line.player_name}: {reason} "
                 f"{leg.line.stat_type}"
             )
-    anchor_mode = (
-        getattr(args, "boost_pct", None) is not None
-        or getattr(args, "multi_book", None) is not None
-        or bool(getattr(args, "market_anchored", False))
-    )
     anchor_tickets: list[list[object]] | None = None
     anchor_ticket_info: ComposerTicket | None = None
     anchor_result = None
@@ -2983,6 +2999,16 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                 market=leg.line.stat_type,
                 side=leg.line.side,
             )
+            pricing_config = (
+                PricingConfig(
+                    top_down_only=True,
+                    devig_method="power_shin",
+                    top_down_min_books=3,
+                    top_down_max_width_cents=30,
+                )
+                if top_down_only
+                else PricingConfig(devig_method="dual")
+            )
             decision = price_market_leg(
                 p_diy=float(p_diy),
                 target_odds=int(odds),
@@ -2993,7 +3019,7 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                 player_name=leg.line.player_name,
                 qb_is_backup=qb_backups.get(leg.line.team, False),
                 scheme_edge=scheme_edge,
-                config=PricingConfig(devig_method="dual"),
+                config=pricing_config,
             )
             if not decision.approved:
                 rejected_count += 1
@@ -3019,11 +3045,17 @@ def _cmd_compose(args: argparse.Namespace) -> int:
                     "approved": decision.approved,
                     "n_sharp_books": decision.n_sharp_books,
                     "width_cents": decision.width_cents,
+                    "price_arb": decision.price_arb,
+                    "hardrock_off_market": decision.hardrock_off_market,
+                    "top_down_only": decision.top_down_only,
                     "decision": decision,
                     "source_leg": leg,
                 }
             )
-        print(f"SHARP_CONSENSUS candidates={len(candidates)} rejected={rejected_count}")
+        print(
+            f"SHARP_CONSENSUS candidates={len(candidates)} rejected={rejected_count} "
+            f"mode={'top_down_only' if top_down_only else 'blended'}"
+        )
         tier = getattr(args, "tier", None) or ("lotto" if 4 in sizes else "core")
         if boost_pct > 0.0:
             requested_tickets = 1
@@ -3033,19 +3065,61 @@ def _cmd_compose(args: argparse.Namespace) -> int:
             if bankroll_value not in (None, 0)
             else float(getattr(args, "max_boost_stake", None) or 1.0)
         )
+        configured_min_ev = float(getattr(args, "sharp_min_ticket_ev", 0.03) or 0.03)
         anchor_result = select_sharp_tickets(
             candidates,
             n_tickets=requested_tickets,
             boost_pct=boost_pct,
             max_boost_stake=getattr(args, "max_boost_stake", None),
             stake=selection_stake,
-            min_ticket_ev=float(getattr(args, "sharp_min_ticket_ev", 0.03) or 0.03),
-            allow_paper_fill=paper_card,
+            min_ticket_ev=max(configured_min_ev, 0.03) if top_down_only else configured_min_ev,
+            min_boosted_ev=0.08 if top_down_only else 0.0,
+            top_down_only=top_down_only,
+            require_price_arb=top_down_only and boost_pct <= 0.0,
+            allow_paper_fill=paper_opt_in,
             max_leg_exposure=getattr(args, "max_leg_exposure", None),
             sizes=tuple(sizes),
             tier=tier,
         )
         print(anchor_result.message)
+        if top_down_only and gate_active and anchor_result.tickets:
+            bypass_checks = []
+            for ticket in anchor_result.tickets:
+                if boost_pct > 0.0:
+                    bypass_checks.append(
+                        top_down_gate_bypass_allowed(
+                            boost_pct=boost_pct,
+                            ticket_ev=ticket.ev,
+                            size=ticket.size,
+                            pure_price_arb=False,
+                        )
+                    )
+                else:
+                    pure_arb = all(bool(candidate.get("price_arb")) for candidate in ticket.legs)
+                    bypass_checks.append(
+                        top_down_gate_bypass_allowed(
+                            boost_pct=0.0,
+                            ticket_ev=ticket.ev,
+                            size=ticket.size,
+                            pure_price_arb=pure_arb,
+                        )
+                    )
+            if all(bypass_checks):
+                if not paper_opt_in:
+                    paper_card = False
+                print(
+                    "TOP_DOWN_GATE_BYPASS "
+                    f"boost={boost_pct:g}% tickets={len(anchor_result.tickets)} "
+                    "rule="
+                    + (
+                        "boosted_ev>=+8.0%"
+                        if boost_pct > 0.0
+                        else "off_market_arb_ev>=+3.0%"
+                    )
+                )
+            else:
+                print("TOP_DOWN_GATE_BLOCKED: ticket does not clear the bypass threshold")
+                paper_card = True
         if anchor_result.no_bet and not anchor_result.paper:
             out_dir.mkdir(parents=True, exist_ok=True)
             slate_date = resolve_slate_date(
